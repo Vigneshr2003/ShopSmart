@@ -123,7 +123,7 @@ export function Navbar() {
         }`}
       >
         <Container>
-          <div className="grid h-(--spacing-navbar) grid-cols-[1fr_auto_1fr] items-center gap-2 lg:gap-6">
+          <div className="grid h-navbar grid-cols-[1fr_auto_1fr] items-center gap-2 lg:gap-6">
             {/* Left: Mobile Menu Trigger / Desktop Brand Wordmark */}
             <div className="flex items-center">
               <button

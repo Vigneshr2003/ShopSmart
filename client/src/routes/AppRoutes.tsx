@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
       { path: "cart", element: <Cart /> },
       { path: "account", element: <Account /> },
       { path: "products/:slug", element: <ProductDetail /> },
-      { path: "*", element: <NotFound /> },
     ],
   },
+  { path: "*", element: <NotFound /> },
 ]);

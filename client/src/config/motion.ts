@@ -29,7 +29,7 @@ export const INTRO_TIMING = {
   panelStagger: 0.06,
 } as const;
 
-export const HERO_AUTOPLAY_MS = 2000;
+export const HERO_AUTOPLAY_MS = 5000;
 
 export const VIEWPORT_CONFIG = {
   once: true,

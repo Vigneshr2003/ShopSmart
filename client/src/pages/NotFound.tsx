@@ -17,9 +17,6 @@ export function NotFound() {
           <Button to="/" variant="primary" showArrow>
             Return Home
           </Button>
-          <Button to="/men" variant="outline">
-            Explore Men
-          </Button>
         </div>
       </Container>
     </section>
