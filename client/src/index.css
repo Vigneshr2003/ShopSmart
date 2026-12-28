@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core Editorial Colour System */
+  --color-ivory: #f4f1ea;
+  --color-ivory-soft: #eae6dc;
+  --color-charcoal: #20221f;
+  --color-charcoal-soft: #2e312c;
+  --color-olive: #49604a;
+  --color-olive-deep: #374a38;
+  --color-olive-light: #768f77;
+  --color-surface: #ffffff;
+  --color-muted: #73756f;
+  --color-border: #dddcd5;
+  --color-error: #b83b3b;
+
+  /* Typography System */
+  --font-brand: "Syne", "Bricolage Grotesque", "Helvetica Neue", sans-serif;
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  /* Layout Tokens */
+  --spacing-navbar: 4.5rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  ::selection {
+    background-color: var(--color-olive);
+    color: var(--color-surface);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-olive);
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .editorial-label {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Lenis smooth scroll baseline */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
