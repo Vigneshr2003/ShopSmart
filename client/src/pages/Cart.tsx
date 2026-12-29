@@ -10,7 +10,7 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MOTION_EASE } from "../config/motion";
 import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
@@ -205,6 +205,7 @@ function CartItemRow({ item }: { readonly item: CartItem }) {
 }
 
 export function Cart() {
+  const navigate = useNavigate();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const {
     items,
@@ -217,6 +218,9 @@ export function Cart() {
     error,
     refetch,
   } = useCart();
+
+  const deliveryFee = subtotal > 0 && subtotal < 999 ? 49 : 0;
+  const estimatedTotal = subtotal + deliveryFee;
 
   return (
     <>
@@ -249,9 +253,10 @@ export function Cart() {
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Button
-                  to="/login"
+                  type="button"
                   variant="primary"
                   showArrow
+                  onClick={() => navigate("/login", { state: { from: "/cart" } })}
                 >
                   Login / Sign Up
                 </Button>
@@ -349,31 +354,49 @@ export function Cart() {
                   )}
 
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted">Pricing source</dt>
-                    <dd className="text-[0.78rem] text-muted">
-                      Verified live
+                    <dt className="text-muted">Delivery</dt>
+                    <dd className="font-medium text-olive tabular-nums">
+                      {deliveryFee === 0 ? "FREE" : formatINR(deliveryFee)}
                     </dd>
                   </div>
                 </dl>
 
+                {deliveryFee > 0 && (
+                  <p className="mt-3 text-[0.74rem] text-muted">
+                    Add <strong className="text-charcoal">{formatINR(999 - subtotal)}</strong> more for free delivery.
+                  </p>
+                )}
+
                 <div className="mt-4 flex items-baseline justify-between gap-4">
                   <span className="font-display text-[1rem] font-semibold text-charcoal">
-                    Subtotal
+                    Total
                   </span>
                   <span className="font-display text-[1.35rem] font-semibold text-charcoal tabular-nums">
-                    {formatINR(subtotal)}
+                    {formatINR(estimatedTotal)}
                   </span>
                 </div>
 
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  disabled
-                  className="mt-5 w-full"
-                >
-                  Checkout Coming Soon
-                </Button>
+                {hasStockIssues ? (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    disabled
+                    className="mt-5 w-full"
+                  >
+                    Resolve Stock Issues
+                  </Button>
+                ) : (
+                  <Button
+                    to="/checkout"
+                    variant="primary"
+                    size="lg"
+                    showArrow
+                    className="mt-5 w-full"
+                  >
+                    Proceed to Checkout
+                  </Button>
+                )}
 
                 <p className="mt-3 text-[0.74rem] leading-[1.5] text-muted">
                   Stock is reserved only at checkout and revalidated before

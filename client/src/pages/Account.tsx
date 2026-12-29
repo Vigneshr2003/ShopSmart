@@ -1,13 +1,38 @@
+import { useEffect, useState } from "react";
 import { ArrowRight, Heart, LogOut, Package, User } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { api } from "../lib/api";
+import type { Address } from "../types/address.types";
+import { AddressManager } from "../components/checkout/AddressManager";
 import { Button } from "../components/common/Button";
 import { Container } from "../components/common/Container";
 import { PageHero } from "../components/common/PageHero";
+import { SkeletonBlock } from "../components/common/Skeleton";
 
 export function Account() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [isLoadingAddresses, setIsLoadingAddresses] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get<{ addresses: Address[] }>("/addresses")
+      .then(({ data }) => {
+        if (active) setAddresses(data.addresses);
+      })
+      .catch(() => {
+        if (active) setAddresses([]);
+      })
+      .finally(() => {
+        if (active) setIsLoadingAddresses(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogout = () => {
     void logout().then(() => navigate("/"));
@@ -18,11 +43,11 @@ export function Account() {
       <PageHero
         eyebrow="My Account"
         title={user ? `Hello, ${user.name}.` : "My Account"}
-        description="Manage your profile, review your orders, and access saved wishlist items."
+        description="Manage your profile, saved delivery addresses, orders, and wishlist items."
         meta={user?.email}
       />
 
-      <section className="bg-ivory py-10 sm:py-14 lg:rounded-b-[32px]">
+      <section className="bg-ivory py-8 sm:py-12 lg:rounded-b-[32px]">
         <Container>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {/* Profile Summary */}
@@ -98,7 +123,22 @@ export function Account() {
             </Link>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+          {/* Saved Delivery Addresses */}
+          <div className="mt-8 border border-border bg-surface p-5 sm:p-6">
+            {isLoadingAddresses ? (
+              <div className="space-y-3">
+                <SkeletonBlock className="h-6 w-40" />
+                <SkeletonBlock className="h-24 w-full" />
+              </div>
+            ) : (
+              <AddressManager
+                addresses={addresses}
+                onAddressesChange={setAddresses}
+              />
+            )}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
             <Button to="/search" variant="outline" showArrow>
               Continue Shopping
             </Button>

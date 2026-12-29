@@ -92,3 +92,157 @@ export async function sendOtpEmail({
     );
   }
 }
+
+interface OrderEmailItem {
+  title: string;
+  color: string | null;
+  size: string | null;
+  quantity: number;
+  lineTotal: number;
+}
+
+interface SendOrderConfirmationEmailOptions {
+  to: string;
+  name: string;
+  orderNumber: string;
+  paymentMethod: "COD" | "RAZORPAY";
+  paymentStatus: string;
+  items: OrderEmailItem[];
+  subtotal: number;
+  deliveryFee: number;
+  totalAmount: number;
+  shippingAddress: {
+    fullName: string;
+    houseNumber: string;
+    street: string;
+    city: string;
+    state: string;
+    pinCode: string;
+    mobileNumber: string;
+  };
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[<>&"']/g, (ch) => {
+    switch (ch) {
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case "&":
+        return "&amp;";
+      case '"':
+        return "&quot;";
+      case "'":
+        return "&#39;";
+      default:
+        return ch;
+    }
+  });
+}
+
+function formatInrPlain(amount: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+/**
+ * Sends a branded ShopSmart order confirmation email via Brevo SMTP.
+ */
+export async function sendOrderConfirmationEmail(
+  options: SendOrderConfirmationEmailOptions,
+): Promise<void> {
+  const transporter = getTransporter();
+  const safeName = escapeHtml(options.name);
+  const safeOrderNo = escapeHtml(options.orderNumber);
+  const addr = options.shippingAddress;
+
+  const itemRowsHtml = options.items
+    .map((item) => {
+      const variantMeta = [item.color, item.size].filter(Boolean).join(" · ");
+      return `
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid #DDDCD5;font-size:14px;color:#20221F;">
+            <strong>${escapeHtml(item.title)}</strong>
+            ${variantMeta ? `<br /><span style="font-size:12px;color:#73756F;">${escapeHtml(variantMeta)}</span>` : ""}
+            <br /><span style="font-size:12px;color:#73756F;">Qty: ${item.quantity}</span>
+          </td>
+          <td style="padding:10px 0;border-bottom:1px solid #DDDCD5;font-size:14px;color:#20221F;text-align:right;white-space:nowrap;">
+            ${formatInrPlain(item.lineTotal)}
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  const paymentLabel =
+    options.paymentMethod === "COD"
+      ? "Cash on Delivery (Pending)"
+      : `Online Payment (${options.paymentStatus})`;
+
+  const html = `
+    <div style="margin:0;padding:32px 16px;background:#F4F1EA;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#20221F;">
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #DDDCD5;">
+        <tr>
+          <td style="padding:26px 32px;border-bottom:2px solid #49604A;background:#20221F;color:#F4F1EA;">
+            <span style="font-size:20px;font-weight:700;letter-spacing:-0.03em;">Shop<span style="font-weight:400;">Smart</span></span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px;">
+            <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#49604A;font-weight:600;">Order Confirmation</p>
+            <h1 style="margin:0 0 10px;font-size:24px;font-weight:600;letter-spacing:-0.02em;color:#20221F;">Thank you for your order</h1>
+            <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#555752;">
+              Hi ${safeName}, we have received order <strong>${safeOrderNo}</strong> (${escapeHtml(paymentLabel)}).
+            </p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-top:1px solid #DDDCD5;margin-bottom:20px;">
+              ${itemRowsHtml}
+              <tr>
+                <td style="padding:10px 0 4px;font-size:13px;color:#73756F;">Subtotal</td>
+                <td style="padding:10px 0 4px;font-size:13px;color:#20221F;text-align:right;">${formatInrPlain(options.subtotal)}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 0;font-size:13px;color:#73756F;">Delivery</td>
+                <td style="padding:4px 0;font-size:13px;color:#49604A;text-align:right;">${options.deliveryFee === 0 ? "FREE" : formatInrPlain(options.deliveryFee)}</td>
+              </tr>
+              <tr>
+                <td style="padding:12px 0 0;border-top:1px solid #DDDCD5;font-size:16px;font-weight:700;color:#20221F;">Total</td>
+                <td style="padding:12px 0 0;border-top:1px solid #DDDCD5;font-size:16px;font-weight:700;color:#20221F;text-align:right;">${formatInrPlain(options.totalAmount)}</td>
+              </tr>
+            </table>
+
+            <div style="padding:16px;background:#F4F1EA;border:1px solid #DDDCD5;font-size:13px;line-height:1.6;color:#20221F;">
+              <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#49604A;font-weight:600;">Delivery Address</p>
+              <strong>${escapeHtml(addr.fullName)}</strong><br />
+              ${escapeHtml(addr.houseNumber)}, ${escapeHtml(addr.street)}<br />
+              ${escapeHtml(addr.city)}, ${escapeHtml(addr.state)} — ${escapeHtml(addr.pinCode)}<br />
+              Phone: ${escapeHtml(addr.mobileNumber)}
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  `;
+
+  const textItems = options.items
+    .map((item) => `- ${item.title} (x${item.quantity}): ${formatInrPlain(item.lineTotal)}`)
+    .join("\n");
+
+  const info = await transporter.sendMail({
+    from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
+    to: options.to,
+    subject: `ShopSmart Order Confirmed — ${options.orderNumber}`,
+    text: `Hi ${options.name},\n\nYour order ${options.orderNumber} (${paymentLabel}) is confirmed.\n\n${textItems}\n\nSubtotal: ${formatInrPlain(options.subtotal)}\nDelivery: ${options.deliveryFee === 0 ? "FREE" : formatInrPlain(options.deliveryFee)}\nTotal: ${formatInrPlain(options.totalAmount)}\n\nDelivery to:\n${addr.fullName}\n${addr.houseNumber}, ${addr.street}\n${addr.city}, ${addr.state} - ${addr.pinCode}\nPhone: ${addr.mobileNumber}`,
+    html,
+  });
+
+  if (!ENV.isProduction) {
+    console.log(
+      `[ShopSmart] Order confirmation email queued for ${options.to} | order=${options.orderNumber} | messageId=${info.messageId}`,
+    );
+  }
+}

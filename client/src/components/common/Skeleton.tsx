@@ -199,3 +199,62 @@ export function CartSkeleton() {
     </div>
   );
 }
+
+export function CheckoutSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading checkout"
+      className="grid grid-cols-1 gap-8 lg:grid-cols-12"
+    >
+      <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-3 border border-border bg-surface p-5">
+          <SkeletonBlock className="h-5 w-40" />
+          <SkeletonBlock className="h-24 w-full" />
+          <SkeletonBlock className="h-24 w-full" />
+        </div>
+        <div className="space-y-3 border border-border bg-surface p-5">
+          <SkeletonBlock className="h-5 w-36" />
+          <SkeletonBlock className="h-16 w-full" />
+          <SkeletonBlock className="h-16 w-full" />
+        </div>
+      </div>
+      <div className="lg:col-span-5">
+        <div className="space-y-4 border border-border bg-surface p-6">
+          <SkeletonBlock className="h-5 w-36" />
+          <SkeletonBlock className="h-16 w-full" />
+          <SkeletonBlock className="h-16 w-full" />
+          <div className="space-y-2 border-y border-border py-4">
+            <SkeletonBlock className="h-3.5 w-full" />
+            <SkeletonBlock className="h-3.5 w-full" />
+            <SkeletonBlock className="h-3.5 w-2/3" />
+          </div>
+          <SkeletonBlock className="h-12 w-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function OrdersSkeleton() {
+  return (
+    <div role="status" aria-label="Loading orders" className="space-y-4">
+      {Array.from({ length: 3 }).map((_, idx) => (
+        <div key={idx} className="border border-border bg-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <SkeletonBlock className="h-4 w-44" />
+            <SkeletonBlock className="h-6 w-24" />
+          </div>
+          <div className="mt-4 flex gap-3">
+            <SkeletonBlock className="aspect-[4/5] w-16" />
+            <SkeletonBlock className="aspect-[4/5] w-16" />
+            <div className="flex-1 space-y-2 py-1">
+              <SkeletonBlock className="h-3.5 w-48" />
+              <SkeletonBlock className="h-3 w-32" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

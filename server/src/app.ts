@@ -5,8 +5,11 @@ import cors from "cors";
 import express from "express";
 import type { Application } from "express";
 import { ENV } from "./config/env.js";
+import { handleRazorpayWebhook } from "./controller/paymentWebhookController.js";
+import addressRouter from "./routes/addressRoutes.js";
 import authRouter from "./routes/authRoutes.js";
 import cartRouter from "./routes/cartRoutes.js";
+import orderRouter from "./routes/orderRoutes.js";
 import productRouter from "./routes/productRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import wishlistRouter from "./routes/wishlistRoutes.js";
@@ -22,6 +25,14 @@ app.use(
     credentials: true,
   }),
 );
+
+// Raw body parser MUST be mounted BEFORE express.json() for Razorpay HMAC verification.
+app.post(
+  "/api/payments/razorpay/webhook",
+  express.raw({ type: "application/json" }),
+  handleRazorpayWebhook,
+);
+
 app.use(express.json());
 app.use(cookieParser());
 
@@ -39,8 +50,10 @@ app.get("/api/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+app.use("/api/addresses", addressRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/cart", cartRouter);
+app.use("/api/orders", orderRouter);
 app.use("/api/products", productRouter);
 app.use("/api/users", userRouter);
 app.use("/api/wishlist", wishlistRouter);

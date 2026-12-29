@@ -6,11 +6,13 @@ import { Account } from "../pages/Account";
 import { Auth } from "../pages/Auth";
 import { Cart } from "../pages/Cart";
 import { CategoryListing } from "../pages/CategoryListing";
+import { Checkout } from "../pages/Checkout";
 import { Contact } from "../pages/Contact";
 import { FAQ } from "../pages/FAQ";
 import { Home } from "../pages/Home";
 import { Men } from "../pages/Men";
 import { NotFound } from "../pages/NotFound";
+import { OrderDetail } from "../pages/OrderDetail";
 import { Orders } from "../pages/Orders";
 import { ProductDetail } from "../pages/ProductDetail";
 import { Search } from "../pages/Search";
@@ -43,6 +45,14 @@ export const router = createBrowserRouter([
       { path: "faq", element: <FAQ /> },
       { path: "search", element: <Search /> },
       { path: "cart", element: <Cart /> },
+      {
+        path: "checkout",
+        element: (
+          <RequireAuth>
+            <Checkout />
+          </RequireAuth>
+        ),
+      },
       { path: "login", element: <Auth /> },
       {
         path: "account",
@@ -57,6 +67,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireAuth>
             <Orders />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "orders/:orderId",
+        element: (
+          <RequireAuth>
+            <OrderDetail />
           </RequireAuth>
         ),
       },
