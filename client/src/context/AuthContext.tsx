@@ -24,7 +24,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
 
     async function restoreSession() {
       try {
-        const { data } = await api.get<{ user: AuthUser }>("/auth/me");
+        const { data } = await api.get<{ user: AuthUser }>("/auth/me", {
+          timeout: 5000,
+        });
         if (isMounted && data.user?.role === "client") {
           setUser(data.user);
         }

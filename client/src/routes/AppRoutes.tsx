@@ -1,23 +1,26 @@
 import { createBrowserRouter } from "react-router-dom";
 import { RequireAuth } from "../components/auth/RequireAuth";
 import { MainLayout } from "../layouts/MainLayout";
-import { About } from "../pages/About";
-import { Account } from "../pages/Account";
-import { Auth } from "../pages/Auth";
-import { Cart } from "../pages/Cart";
-import { CategoryListing } from "../pages/CategoryListing";
-import { Checkout } from "../pages/Checkout";
-import { Contact } from "../pages/Contact";
-import { FAQ } from "../pages/FAQ";
 import { Home } from "../pages/Home";
-import { Men } from "../pages/Men";
-import { NotFound } from "../pages/NotFound";
-import { OrderDetail } from "../pages/OrderDetail";
-import { Orders } from "../pages/Orders";
-import { ProductDetail } from "../pages/ProductDetail";
-import { Search } from "../pages/Search";
-import { Wishlist } from "../pages/Wishlist";
-import { Women } from "../pages/Women";
+import {
+  About,
+  Account,
+  Auth,
+  Cart,
+  CategoryListing,
+  Checkout,
+  Contact,
+  FAQ,
+  LazyRoute,
+  Men,
+  NotFound,
+  OrderDetail,
+  Orders,
+  ProductDetail,
+  Search,
+  Wishlist,
+  Women,
+} from "./lazyPages";
 
 export const router = createBrowserRouter([
   {
@@ -25,69 +28,168 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <Home /> },
-      { path: "men", element: <Men /> },
-      { path: "men/:category", element: <CategoryListing department="men" /> },
+      {
+        path: "men",
+        element: (
+          <LazyRoute>
+            <Men />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: "men/:category",
+        element: (
+          <LazyRoute>
+            <CategoryListing department="men" />
+          </LazyRoute>
+        ),
+      },
       {
         path: "men/:category/:subcategory",
-        element: <CategoryListing department="men" />,
+        element: (
+          <LazyRoute>
+            <CategoryListing department="men" />
+          </LazyRoute>
+        ),
       },
-      { path: "women", element: <Women /> },
+      {
+        path: "women",
+        element: (
+          <LazyRoute>
+            <Women />
+          </LazyRoute>
+        ),
+      },
       {
         path: "women/:category",
-        element: <CategoryListing department="women" />,
+        element: (
+          <LazyRoute>
+            <CategoryListing department="women" />
+          </LazyRoute>
+        ),
       },
       {
         path: "women/:category/:subcategory",
-        element: <CategoryListing department="women" />,
+        element: (
+          <LazyRoute>
+            <CategoryListing department="women" />
+          </LazyRoute>
+        ),
       },
-      { path: "about", element: <About /> },
-      { path: "contact", element: <Contact /> },
-      { path: "faq", element: <FAQ /> },
-      { path: "search", element: <Search /> },
-      { path: "cart", element: <Cart /> },
+      {
+        path: "about",
+        element: (
+          <LazyRoute>
+            <About />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: "contact",
+        element: (
+          <LazyRoute>
+            <Contact />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: "faq",
+        element: (
+          <LazyRoute>
+            <FAQ />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: "search",
+        element: (
+          <LazyRoute>
+            <Search />
+          </LazyRoute>
+        ),
+      },
+      {
+        path: "cart",
+        element: (
+          <LazyRoute>
+            <Cart />
+          </LazyRoute>
+        ),
+      },
       {
         path: "checkout",
         element: (
-          <RequireAuth>
-            <Checkout />
-          </RequireAuth>
+          <LazyRoute>
+            <RequireAuth>
+              <Checkout />
+            </RequireAuth>
+          </LazyRoute>
         ),
       },
-      { path: "login", element: <Auth /> },
+      {
+        path: "login",
+        element: (
+          <LazyRoute>
+            <Auth />
+          </LazyRoute>
+        ),
+      },
       {
         path: "account",
         element: (
-          <RequireAuth>
-            <Account />
-          </RequireAuth>
+          <LazyRoute>
+            <RequireAuth>
+              <Account />
+            </RequireAuth>
+          </LazyRoute>
         ),
       },
       {
         path: "orders",
         element: (
-          <RequireAuth>
-            <Orders />
-          </RequireAuth>
+          <LazyRoute>
+            <RequireAuth>
+              <Orders />
+            </RequireAuth>
+          </LazyRoute>
         ),
       },
       {
         path: "orders/:orderId",
         element: (
-          <RequireAuth>
-            <OrderDetail />
-          </RequireAuth>
+          <LazyRoute>
+            <RequireAuth>
+              <OrderDetail />
+            </RequireAuth>
+          </LazyRoute>
         ),
       },
       {
         path: "wishlist",
         element: (
-          <RequireAuth>
-            <Wishlist />
-          </RequireAuth>
+          <LazyRoute>
+            <RequireAuth>
+              <Wishlist />
+            </RequireAuth>
+          </LazyRoute>
         ),
       },
-      { path: "products/:slug", element: <ProductDetail /> },
+      {
+        path: "products/:slug",
+        element: (
+          <LazyRoute>
+            <ProductDetail />
+          </LazyRoute>
+        ),
+      },
     ],
   },
-  { path: "*", element: <NotFound /> },
+  {
+    path: "*",
+    element: (
+      <LazyRoute>
+        <NotFound />
+      </LazyRoute>
+    ),
+  },
 ]);

@@ -51,7 +51,9 @@ export function useSessionIntro(): UseSessionIntroResult {
     }
   }, [prefersReducedMotion, hasSeen]);
 
-  const shouldShowIntro = !hasSeen && !prefersReducedMotion;
+  const isHomeEntry =
+    typeof window !== "undefined" && window.location.pathname === "/";
+  const shouldShowIntro = !hasSeen && !prefersReducedMotion && isHomeEntry;
   const introComplete = !shouldShowIntro;
 
   return { shouldShowIntro, introComplete, completeIntro };
