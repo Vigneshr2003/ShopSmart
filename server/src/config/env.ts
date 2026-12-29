@@ -32,6 +32,7 @@ export const ENV = {
   jwtSecret: jwtSecret || "shopsmart_dev_only_secret_change_in_env",
   jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || "7d",
   brevo: {
+    apiKey: process.env.BREVO_API_KEY?.trim() || "",
     host: process.env.BREVO_SMTP_HOST?.trim() || "smtp-relay.brevo.com",
     port: Number(process.env.BREVO_SMTP_PORT) || 587,
     user: process.env.BREVO_SMTP_USER?.trim() || "",
@@ -73,9 +74,15 @@ export const RESERVATION_POLICY = {
 
 export function getMissingBrevoKeys(): string[] {
   const missing: string[] = [];
-  if (!ENV.brevo.user) missing.push("BREVO_SMTP_USER");
-  if (!ENV.brevo.pass) missing.push("BREVO_SMTP_PASS");
-  if (!ENV.brevo.fromEmail) missing.push("EMAIL_FROM");
+  if (!ENV.brevo.fromEmail) {
+    missing.push("EMAIL_FROM");
+  }
+  const hasApiKey = Boolean(ENV.brevo.apiKey);
+  const hasSmtp = Boolean(ENV.brevo.user && ENV.brevo.pass);
+  if (!hasApiKey && !hasSmtp) {
+    if (!ENV.brevo.user) missing.push("BREVO_SMTP_USER");
+    if (!ENV.brevo.pass) missing.push("BREVO_SMTP_PASS");
+  }
   return missing;
 }
 

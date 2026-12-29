@@ -4,7 +4,10 @@ import { ENV, getMissingBrevoKeys } from "../config/env.js";
 
 let cachedTransporter: Transporter | null = null;
 
-function getTransporter(): Transporter {
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+const MAIL_TIMEOUT_MS = 8000;
+
+function ensureBrevoConfigured(): void {
   const missing = getMissingBrevoKeys();
   if (missing.length > 0) {
     const err = new Error(
@@ -13,12 +16,19 @@ function getTransporter(): Transporter {
     (err as Error & { code?: string }).code = "MAIL_NOT_CONFIGURED";
     throw err;
   }
+}
+
+function getTransporter(): Transporter {
+  ensureBrevoConfigured();
 
   if (!cachedTransporter) {
     cachedTransporter = nodemailer.createTransport({
       host: ENV.brevo.host,
       port: ENV.brevo.port,
       secure: ENV.brevo.port === 465,
+      connectionTimeout: MAIL_TIMEOUT_MS,
+      greetingTimeout: MAIL_TIMEOUT_MS,
+      socketTimeout: 10000,
       auth: {
         user: ENV.brevo.user,
         pass: ENV.brevo.pass,
@@ -27,6 +37,65 @@ function getTransporter(): Transporter {
   }
 
   return cachedTransporter;
+}
+
+interface MailPayload {
+  to: string;
+  toName?: string;
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/**
+ * Sends email over Brevo HTTPS API (port 443, works on Render Free Tier) when
+ * BREVO_API_KEY is set; otherwise falls back to Nodemailer SMTP with timeouts.
+ */
+async function sendMail(payload: MailPayload): Promise<void> {
+  ensureBrevoConfigured();
+
+  if (ENV.brevo.apiKey) {
+    const response = await fetch(BREVO_API_URL, {
+      method: "POST",
+      headers: {
+        "api-key": ENV.brevo.apiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: {
+          name: ENV.brevo.fromName,
+          email: ENV.brevo.fromEmail,
+        },
+        to: [
+          payload.toName
+            ? { email: payload.to, name: payload.toName }
+            : { email: payload.to },
+        ],
+        subject: payload.subject,
+        textContent: payload.text,
+        htmlContent: payload.html,
+      }),
+      signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      throw new Error(
+        `Brevo API request failed with status ${response.status}${errorText ? `: ${errorText.slice(0, 200)}` : ""}`,
+      );
+    }
+    return;
+  }
+
+  const transporter = getTransporter();
+  await transporter.sendMail({
+    from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
+    to: payload.to,
+    subject: payload.subject,
+    text: payload.text,
+    html: payload.html,
+  });
 }
 
 interface SendOtpEmailOptions {
@@ -45,7 +114,6 @@ export async function sendOtpEmail({
   otp,
   expiresInMinutes,
 }: SendOtpEmailOptions): Promise<void> {
-  const transporter = getTransporter();
   const safeName = name.replace(/[<>&"']/g, "");
 
   const html = `
@@ -78,9 +146,9 @@ export async function sendOtpEmail({
     </div>
   `;
 
-  await transporter.sendMail({
-    from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
+  await sendMail({
     to,
+    toName: name,
     subject: `${otp} is your ShopSmart verification code`,
     text: `Hi ${safeName},\n\nYour ShopSmart verification code is: ${otp}\n\nThis code expires in ${expiresInMinutes} minutes.\nIf you did not request this, please ignore this email.`,
     html,
@@ -149,7 +217,6 @@ function formatInrPlain(amount: number): string {
 export async function sendOrderConfirmationEmail(
   options: SendOrderConfirmationEmailOptions,
 ): Promise<void> {
-  const transporter = getTransporter();
   const safeName = escapeHtml(options.name);
   const safeOrderNo = escapeHtml(options.orderNumber);
   const addr = options.shippingAddress;
@@ -226,9 +293,9 @@ export async function sendOrderConfirmationEmail(
     .map((item) => `- ${item.title} (x${item.quantity}): ${formatInrPlain(item.lineTotal)}`)
     .join("\n");
 
-  await transporter.sendMail({
-    from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
+  await sendMail({
     to: options.to,
+    toName: options.name,
     subject: `ShopSmart Order Confirmed — ${options.orderNumber}`,
     text: `Hi ${options.name},\n\nYour order ${options.orderNumber} (${paymentLabel}) is confirmed.\n\n${textItems}\n\nSubtotal: ${formatInrPlain(options.subtotal)}\nDelivery: ${options.deliveryFee === 0 ? "FREE" : formatInrPlain(options.deliveryFee)}\nTotal: ${formatInrPlain(options.totalAmount)}\n\nDelivery to:\n${addr.fullName}\n${addr.houseNumber}, ${addr.street}\n${addr.city}, ${addr.state} - ${addr.pinCode}\nPhone: ${addr.mobileNumber}`,
     html,
@@ -244,7 +311,6 @@ export async function sendPasswordResetOtpEmail({
   otp,
   expiresInMinutes,
 }: SendOtpEmailOptions): Promise<void> {
-  const transporter = getTransporter();
   const safeName = escapeHtml(name);
 
   const html = `
@@ -277,9 +343,9 @@ export async function sendPasswordResetOtpEmail({
     </div>
   `;
 
-  await transporter.sendMail({
-    from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
+  await sendMail({
     to,
+    toName: name,
     subject: `${otp} is your ShopSmart password reset code`,
     text: `Hi ${name},\n\nYour ShopSmart password reset code is: ${otp}\n\nThis code expires in ${expiresInMinutes} minutes.\nIf you did not request this, please ignore this email.`,
     html,
