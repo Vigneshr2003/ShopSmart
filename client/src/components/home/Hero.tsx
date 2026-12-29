@@ -233,7 +233,7 @@ export function Hero() {
               {activeSlide.eyebrow}
             </motion.p>
 
-            <h1 className="font-display text-[clamp(2.45rem,8.4vw,6.8rem)] leading-[0.9] font-semibold tracking-[-0.04em] text-ivory">
+            <h1 className="font-display text-[clamp(2.2rem,6vw,4.9rem)] leading-[0.94] font-semibold tracking-[-0.035em] text-ivory">
               {activeSlide.headlineLines.map((line, lineIdx) => (
                 <span key={line} className="block overflow-hidden pb-[0.06em]">
                   <motion.span

@@ -92,16 +92,16 @@ export function EverydayStyle() {
     <section
       ref={sectionRef}
       aria-label="Designed around everyday style"
-      className="bg-ivory py-12 sm:py-16 lg:py-22"
+      className="bg-ivory py-10 sm:py-14 lg:py-18"
     >
       <Container>
-        <div className="mb-7 flex flex-col gap-2 sm:mb-9 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mb-6 flex flex-col gap-2 sm:mb-7 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="editorial-label mb-2 text-olive">Categories</p>
+            <p className="editorial-label mb-1.5 text-[0.625rem] text-olive">Categories</p>
             <AnimatedHeading
               as="h2"
               lines={["Designed around", "everyday style."]}
-              className="font-display text-[clamp(2rem,4.2vw,3.4rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-charcoal"
+              className="font-display text-[clamp(1.65rem,3vw,2.5rem)] leading-[1.04] font-semibold tracking-[-0.03em] text-charcoal"
             />
           </div>
           <p className="max-w-sm text-[0.92rem] leading-[1.6] text-muted">

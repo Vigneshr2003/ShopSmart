@@ -65,7 +65,7 @@ export function ShopByCategory() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.24, ease: MOTION_EASE.editorial }}
-            className="grid grid-cols-2 gap-x-3.5 gap-y-5 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-7"
+            className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-5 lg:grid-cols-6 lg:gap-x-4"
           >
             {categories.map((category, index) => (
               <motion.div
@@ -74,7 +74,7 @@ export function ShopByCategory() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
                   duration: 0.34,
-                  delay: index * 0.04,
+                  delay: index * 0.035,
                   ease: MOTION_EASE.editorial,
                 }}
               >
@@ -83,12 +83,12 @@ export function ShopByCategory() {
                   className="group block h-full"
                   aria-label={`Shop ${activeDept === "men" ? "Men's" : "Women's"} ${category.name}`}
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-ivory-soft">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-ivory-soft">
                     {category.image ? (
                       <motion.img
                         src={category.image}
                         srcSet={category.srcSet}
-                        sizes="(max-width: 640px) 48vw, (max-width: 1024px) 46vw, 31vw"
+                        sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 15vw"
                         alt={category.alt}
                         loading="lazy"
                         decoding="async"
@@ -96,51 +96,46 @@ export function ShopByCategory() {
                         animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
                         transition={{
                           duration: 0.42,
-                          delay: index * 0.035,
+                          delay: index * 0.03,
                           ease: MOTION_EASE.curtain,
                         }}
-                        className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045] ${
+                        className={`h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] ${
                           category.imgPosition ?? "object-center"
                         }`}
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center border border-border bg-ivory-soft/80 px-4 text-center transition-colors duration-300 group-hover:border-olive/50 group-hover:bg-ivory">
+                      <div className="flex h-full w-full flex-col items-center justify-center border border-border bg-ivory-soft/80 px-3 text-center transition-colors duration-300 group-hover:border-olive/50 group-hover:bg-ivory">
                         {category.placeholderIcon === "watch" ? (
                           <Watch
-                            size={32}
-                            strokeWidth={1.25}
+                            size={26}
+                            strokeWidth={1.3}
                             aria-hidden="true"
                             className="text-olive/80 transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
                           <Glasses
-                            size={32}
-                            strokeWidth={1.25}
+                            size={26}
+                            strokeWidth={1.3}
                             aria-hidden="true"
                             className="text-olive/80 transition-transform duration-300 group-hover:scale-105"
                           />
                         )}
-                        <span className="editorial-label mt-3 text-[0.62rem] text-muted">
+                        <span className="editorial-label mt-2.5 text-[0.58rem] text-muted">
                           {category.name}
                         </span>
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-2.5 flex items-baseline justify-between gap-2 border-b border-border pb-2 transition-colors duration-200 group-hover:border-olive">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-display text-[1rem] font-medium text-charcoal transition-colors duration-200 group-hover:text-olive sm:text-[1.15rem]">
-                        {category.name}
-                      </h3>
-                      <p className="truncate text-[0.76rem] text-muted sm:text-[0.8rem]">
-                        {category.description}
-                      </p>
-                    </div>
+                  <div className="mt-2 flex items-center justify-between gap-1.5 border-b border-border pb-1.5 transition-colors duration-200 group-hover:border-olive">
+                    <h3 className="truncate text-[0.86rem] font-medium text-charcoal transition-colors duration-200 group-hover:text-olive">
+                      {category.name}
+                    </h3>
                     <ArrowUpRight
-                      size={15}
-                      strokeWidth={1.55}
+                      size={13}
+                      strokeWidth={1.6}
                       aria-hidden="true"
-                      className="shrink-0 text-charcoal/65 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-olive"
+                      className="shrink-0 text-charcoal/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-olive"
                     />
                   </div>
                 </Link>

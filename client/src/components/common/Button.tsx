@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 
@@ -24,6 +24,7 @@ interface ActionButtonProps extends BaseProps {
   readonly onClick?: () => void;
   readonly type?: "button" | "submit" | "reset";
   readonly disabled?: boolean;
+  readonly loading?: boolean;
 }
 
 export type ButtonProps = LinkButtonProps | ActionButtonProps;
@@ -98,46 +99,78 @@ export function Button(props: ButtonProps) {
       <button
         type={props.type ?? "button"}
         onClick={props.onClick}
-        disabled={props.disabled}
+        disabled={props.disabled || props.loading}
+        aria-busy={props.loading || undefined}
         className={`${ghostClasses} disabled:cursor-not-allowed disabled:opacity-50`}
       >
+        {props.loading && (
+          <Loader2
+            size={14}
+            strokeWidth={1.8}
+            aria-hidden="true"
+            className="animate-spin motion-reduce:animate-none"
+          />
+        )}
         {ghostInner}
       </button>
     );
   }
+
+  const isLoading = typeof props.to !== "string" && Boolean(props.loading);
+  const isDisabled = typeof props.to !== "string" && Boolean(props.disabled || props.loading);
 
   const classes = `group relative inline-flex cursor-pointer items-center justify-center overflow-hidden font-medium uppercase transition-[border-color,transform] duration-300 active:scale-[0.985] ${SIZE_CLASSES[size]} ${CONTAINER_VARIANT[variant]} ${className}`;
 
   const inner = (
     <>
       {/* Animated fill wipe layer */}
-      <span
-        aria-hidden="true"
-        className={`absolute inset-0 origin-bottom scale-y-0 transition-transform duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100 motion-reduce:transition-none ${WIPE_BG_VARIANT[variant]}`}
-      />
+      {!isDisabled && (
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 origin-bottom scale-y-0 transition-transform duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:scale-y-100 motion-reduce:transition-none ${WIPE_BG_VARIANT[variant]}`}
+        />
+      )}
 
       {/* Masked text & arrow swap */}
       <span
-        className={`relative z-10 inline-flex items-center gap-2.5 transition-colors duration-300 ${HOVER_TEXT_VARIANT[variant]}`}
+        className={`relative z-10 inline-flex items-center gap-2.5 transition-colors duration-300 ${
+          !isDisabled ? HOVER_TEXT_VARIANT[variant] : ""
+        }`}
       >
-        <span className="relative inline-flex overflow-hidden leading-tight">
-          <span className="inline-block transition-transform duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-full motion-reduce:transform-none">
-            {children}
-          </span>
-          <span
+        {isLoading && (
+          <Loader2
+            size={15}
+            strokeWidth={1.9}
             aria-hidden="true"
-            className="absolute inset-0 inline-block translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0 motion-reduce:hidden"
+            className="shrink-0 animate-spin motion-reduce:animate-none"
+          />
+        )}
+        <span className="relative inline-flex overflow-hidden leading-tight">
+          <span
+            className={`inline-block transition-transform duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] motion-reduce:transform-none ${
+              !isDisabled ? "group-hover:-translate-y-full" : ""
+            }`}
           >
             {children}
           </span>
+          {!isDisabled && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 inline-block translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0 motion-reduce:hidden"
+            >
+              {children}
+            </span>
+          )}
         </span>
 
-        {showArrow && (
+        {showArrow && !isLoading && (
           <ArrowRight
             size={15}
             strokeWidth={1.65}
             aria-hidden="true"
-            className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+            className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              !isDisabled ? "group-hover:translate-x-1" : ""
+            }`}
           />
         )}
       </span>
@@ -156,8 +189,9 @@ export function Button(props: ButtonProps) {
     <button
       type={props.type ?? "button"}
       onClick={props.onClick}
-      disabled={props.disabled}
-      className={`${classes} disabled:cursor-not-allowed disabled:opacity-50`}
+      disabled={isDisabled}
+      aria-busy={isLoading || undefined}
+      className={`${classes} disabled:cursor-not-allowed disabled:opacity-60`}
     >
       {inner}
     </button>

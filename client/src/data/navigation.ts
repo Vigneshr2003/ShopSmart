@@ -105,7 +105,7 @@ export const HELP_MENU_ITEMS: readonly HelpMenuItem[] = [
   {
     label: "Track Order",
     description: "Check status and delivery updates",
-    to: "/account",
+    to: "/orders",
   },
 ] as const;
 
@@ -141,7 +141,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
     links: [
       { label: "My Account", to: "/account" },
       { label: "Wishlist", to: "/wishlist" },
-      { label: "Orders", to: "/account" },
+      { label: "Orders", to: "/orders" },
     ],
   },
 ] as const;

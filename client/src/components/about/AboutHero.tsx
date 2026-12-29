@@ -46,7 +46,7 @@ export function AboutHero() {
     <section
       ref={sectionRef}
       aria-label="About ShopSmart"
-      className="relative flex min-h-[72svh] w-full items-end overflow-hidden bg-charcoal sm:min-h-[76svh] lg:min-h-[82svh] lg:items-center"
+      className="relative flex min-h-[62svh] w-full items-end overflow-hidden bg-charcoal sm:min-h-[66svh] lg:min-h-[70svh] lg:items-center"
     >
       {/* Full-bleed campaign background with GSAP scroll-linked depth */}
       <motion.div
@@ -100,7 +100,7 @@ export function AboutHero() {
             About ShopSmart
           </motion.p>
 
-          <h1 className="font-display text-[clamp(2.35rem,6.4vw,5.4rem)] leading-[0.94] font-semibold tracking-[-0.04em] text-ivory">
+          <h1 className="font-display text-[clamp(2rem,4.5vw,3.65rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-ivory">
             {HEADLINE_LINES.map((line, index) => (
               <span key={line} className="block overflow-hidden pb-[0.06em]">
                 <motion.span

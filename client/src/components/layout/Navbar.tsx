@@ -8,18 +8,23 @@ import {
 } from "../../data/navigation";
 import { MOTION_EASE } from "../../config/motion";
 import { useIntroStatus } from "../../hooks/useIntroContext";
+import { useAuth } from "../../hooks/useAuth";
+import { useCart } from "../../hooks/useCart";
 import type { Department } from "../../types/category.types";
 import { BrandWordmark } from "../common/BrandWordmark";
 import { Container } from "../common/Container";
+import { AccountDropdown } from "./AccountDropdown";
 import { DesktopMegaMenu } from "./DesktopMegaMenu";
 import { HelpDropdown } from "./HelpDropdown";
 import { MobileMenu } from "./MobileMenu";
 import { SearchOverlay } from "./SearchOverlay";
 
-type ActiveMenu = Department | "help" | null;
+type ActiveMenu = Department | "help" | "account" | null;
 
 export function Navbar() {
   const { introComplete } = useIntroStatus();
+  const { isAuthenticated } = useAuth();
+  const { itemCount } = useCart();
   const { pathname } = useLocation();
 
   const [isScrolled, setIsScrolled] = useState(false);
@@ -282,14 +287,40 @@ export function Navbar() {
                 <Search size={19} strokeWidth={1.55} />
               </button>
 
-              <Link
-                to="/account"
-                aria-label="Account"
-                onClick={closeAllMenus}
-                className="hidden h-10 w-10 items-center justify-center rounded-full text-charcoal transition-all duration-200 hover:-translate-y-0.5 hover:bg-charcoal/5 hover:text-olive lg:inline-flex"
+              {/* Account Hover / Click Dropdown */}
+              <div
+                className="relative hidden lg:block"
+                onMouseEnter={() => openMenu("account")}
+                onMouseLeave={scheduleCloseMenu}
               >
-                <User size={19} strokeWidth={1.55} />
-              </Link>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  aria-expanded={visibleMenu === "account"}
+                  aria-haspopup="menu"
+                  onClick={() =>
+                    visibleMenu === "account"
+                      ? closeAllMenus()
+                      : openMenu("account")
+                  }
+                  className={`relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-all duration-200 hover:-translate-y-0.5 hover:bg-charcoal/5 hover:text-olive ${
+                    visibleMenu === "account" ? "text-olive" : "text-charcoal"
+                  }`}
+                >
+                  <User size={19} strokeWidth={1.55} />
+                  {isAuthenticated && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2 right-2 h-2 w-2 rounded-full bg-olive ring-2 ring-ivory"
+                    />
+                  )}
+                </button>
+
+                <AccountDropdown
+                  isOpen={visibleMenu === "account"}
+                  onClose={closeAllMenus}
+                />
+              </div>
 
               <Link
                 to="/wishlist"
@@ -302,11 +333,26 @@ export function Navbar() {
 
               <Link
                 to="/cart"
-                aria-label="Shopping bag"
+                aria-label={
+                  itemCount > 0
+                    ? `Shopping bag, ${itemCount} item${itemCount === 1 ? "" : "s"}`
+                    : "Shopping bag"
+                }
                 onClick={closeAllMenus}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-charcoal transition-all duration-200 hover:-translate-y-0.5 hover:bg-charcoal/5 hover:text-olive"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-charcoal transition-all duration-200 hover:-translate-y-0.5 hover:bg-charcoal/5 hover:text-olive"
               >
                 <ShoppingBag size={19} strokeWidth={1.55} />
+                {itemCount > 0 && (
+                  <motion.span
+                    key={itemCount}
+                    initial={{ scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.2, ease: MOTION_EASE.editorial }}
+                    className="absolute top-1 right-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-olive px-1 text-[0.62rem] font-semibold leading-none text-ivory tabular-nums ring-2 ring-ivory"
+                  >
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </motion.span>
+                )}
               </Link>
             </div>
           </div>

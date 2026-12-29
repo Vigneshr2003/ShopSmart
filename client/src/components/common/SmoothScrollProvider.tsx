@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,13 +12,16 @@ interface SmoothScrollProviderProps {
 }
 
 /**
- * Provides butter-smooth inertia scrolling via Lenis synchronized directly
- * to GSAP's ticker and ScrollTrigger. Automatically disables under
- * prefers-reduced-motion and resets position crisply on route transitions.
+ * Provides smooth inertia scrolling via Lenis synced to GSAP ScrollTrigger.
+ * - Saves scroll position per route key and restores it on browser/back POP navigation.
+ * - Scrolls cleanly to top on forward PUSH navigation (respecting #hash anchors).
+ * - Automatically disables under prefers-reduced-motion.
  */
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
-  const { pathname, hash } = useLocation();
+  const scrollPositionsRef = useRef<Map<string, number>>(new Map());
+  const { pathname, search, hash, key } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -38,8 +41,6 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     });
 
     lenisRef.current = lenis;
-
-    // Keep ScrollTrigger completely in sync with Lenis virtual scroll position.
     lenis.on("scroll", ScrollTrigger.update);
 
     const onTick = (time: number) => {
@@ -57,8 +58,34 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
   }, []);
 
-  // Reset scroll cleanly when changing pages (preserving hash anchor targets).
+  // Track current scroll offset for the active location key so back-navigation can restore it.
   useEffect(() => {
+    const routeKey = `${key}:${pathname}${search}`;
+    const savePosition = () => {
+      scrollPositionsRef.current.set(routeKey, window.scrollY);
+    };
+    window.addEventListener("scroll", savePosition, { passive: true });
+    return () => window.removeEventListener("scroll", savePosition);
+  }, [key, pathname, search]);
+
+  useEffect(() => {
+    const routeKey = `${key}:${pathname}${search}`;
+
+    if (navigationType === "POP") {
+      const savedY = scrollPositionsRef.current.get(routeKey);
+      if (savedY !== undefined) {
+        const restoreTimer = window.setTimeout(() => {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(savedY, { immediate: true });
+          } else {
+            window.scrollTo({ top: savedY, left: 0, behavior: "auto" });
+          }
+          ScrollTrigger.refresh();
+        }, 100);
+        return () => window.clearTimeout(restoreTimer);
+      }
+    }
+
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -77,10 +104,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     }
 
-    // Recalculate ScrollTrigger positions after route DOM swap.
     const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 120);
     return () => window.clearTimeout(refreshId);
-  }, [pathname, hash]);
+  }, [key, pathname, search, hash, navigationType]);
 
   return <>{children}</>;
 }

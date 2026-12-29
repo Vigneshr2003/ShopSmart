@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ChevronDown, Heart, User, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Package, User, X } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import type { MegaMenuConfig } from "../../types/category.types";
 import type { HelpMenuItem } from "../../types/navigation.types";
 import { MOTION_EASE } from "../../config/motion";
+import { useAuth } from "../../hooks/useAuth";
 import { BrandWordmark } from "../common/BrandWordmark";
 
 interface MobileMenuProps {
@@ -28,6 +29,7 @@ export function MobileMenu({
   womenMenu,
   helpItems,
 }: MobileMenuProps) {
+  const { isAuthenticated, user } = useAuth();
   const [expanded, setExpanded] = useState<AccordionKey>(null);
 
   const toggleSection = (key: Exclude<AccordionKey, null>) => {
@@ -74,7 +76,7 @@ export function MobileMenu({
           className="fixed inset-0 z-50 flex flex-col bg-ivory lg:hidden"
         >
           {/* Compact Drawer Header */}
-          <div className="flex h-(--spacing-navbar) shrink-0 items-center justify-between border-b border-border px-4 sm:px-6">
+          <div className="flex h-navbar shrink-0 items-center justify-between border-b border-border px-4 sm:px-6">
             <Link to="/" onClick={handleLinkClick} aria-label="ShopSmart Home">
               <BrandWordmark size="sm" />
             </Link>
@@ -100,7 +102,7 @@ export function MobileMenu({
                 end
                 onClick={handleLinkClick}
                 className={({ isActive }) =>
-                  `flex min-h-[48px] items-center justify-between text-[1.15rem] font-medium ${
+                  `flex min-h-12 items-center justify-between text-[1.15rem] font-medium ${
                     isActive ? "text-olive" : "text-charcoal"
                   }`
                 }
@@ -128,7 +130,7 @@ export function MobileMenu({
                 to="/about"
                 onClick={handleLinkClick}
                 className={({ isActive }) =>
-                  `flex min-h-[48px] items-center text-[1.15rem] font-medium ${
+                  `flex min-h-12 items-center text-[1.15rem] font-medium ${
                     isActive ? "text-olive" : "text-charcoal"
                   }`
                 }
@@ -142,7 +144,7 @@ export function MobileMenu({
                   type="button"
                   aria-expanded={expanded === "help"}
                   onClick={() => toggleSection("help")}
-                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-between text-[1.15rem] font-medium text-charcoal"
+                  className="flex min-h-12 w-full cursor-pointer items-center justify-between text-[1.15rem] font-medium text-charcoal"
                 >
                   <span>Help</span>
                   <ChevronDown
@@ -167,7 +169,7 @@ export function MobileMenu({
                           <Link
                             to={item.to}
                             onClick={handleLinkClick}
-                            className="flex min-h-[40px] items-center text-[0.92rem] text-charcoal/85 hover:text-olive"
+                            className="flex min-h-10 items-center text-[0.92rem] text-charcoal/85 hover:text-olive"
                           >
                             {item.label}
                           </Link>
@@ -179,24 +181,54 @@ export function MobileMenu({
               </div>
             </div>
 
-            {/* Compact Account & Wishlist Quick Actions */}
-            <div className="mt-6 grid grid-cols-2 gap-2.5">
-              <Link
-                to="/account"
-                onClick={handleLinkClick}
-                className="flex min-h-[44px] items-center justify-center gap-2 border border-border bg-surface px-3 text-[0.84rem] font-medium text-charcoal transition-colors hover:border-olive hover:text-olive"
-              >
-                <User size={15} strokeWidth={1.6} aria-hidden="true" />
-                Account
-              </Link>
-              <Link
-                to="/wishlist"
-                onClick={handleLinkClick}
-                className="flex min-h-[44px] items-center justify-center gap-2 border border-border bg-surface px-3 text-[0.84rem] font-medium text-charcoal transition-colors hover:border-olive hover:text-olive"
-              >
-                <Heart size={15} strokeWidth={1.6} aria-hidden="true" />
-                Wishlist
-              </Link>
+            {/* Account, Orders & Wishlist Quick Actions */}
+            <div className="mt-6 space-y-2.5">
+              {!isAuthenticated ? (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    to="/login"
+                    onClick={handleLinkClick}
+                    className="flex min-h-11 items-center justify-center bg-charcoal px-3 text-[0.78rem] font-medium uppercase tracking-[0.09em] text-ivory transition-colors hover:bg-olive"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/login?mode=signup"
+                    onClick={handleLinkClick}
+                    className="flex min-h-11 items-center justify-center border border-charcoal/30 bg-surface px-3 text-[0.78rem] font-medium uppercase tracking-[0.09em] text-charcoal transition-colors hover:border-olive hover:text-olive"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              ) : (
+                <Link
+                  to="/account"
+                  onClick={handleLinkClick}
+                  className="flex min-h-11 items-center justify-center gap-2 border border-border bg-surface px-3 text-[0.84rem] font-medium text-charcoal transition-colors hover:border-olive hover:text-olive"
+                >
+                  <User size={15} strokeWidth={1.6} aria-hidden="true" />
+                  {user?.name ?? "My Account"}
+                </Link>
+              )}
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  to="/orders"
+                  onClick={handleLinkClick}
+                  className="flex min-h-11 items-center justify-center gap-2 border border-border bg-surface px-3 text-[0.84rem] font-medium text-charcoal transition-colors hover:border-olive hover:text-olive"
+                >
+                  <Package size={15} strokeWidth={1.6} aria-hidden="true" />
+                  Orders
+                </Link>
+                <Link
+                  to="/wishlist"
+                  onClick={handleLinkClick}
+                  className="flex min-h-11 items-center justify-center gap-2 border border-border bg-surface px-3 text-[0.84rem] font-medium text-charcoal transition-colors hover:border-olive hover:text-olive"
+                >
+                  <Heart size={15} strokeWidth={1.6} aria-hidden="true" />
+                  Wishlist
+                </Link>
+              </div>
             </div>
           </nav>
 
@@ -233,7 +265,7 @@ function MobileDepartmentAccordion({
         type="button"
         aria-expanded={isExpanded}
         onClick={onToggle}
-        className="flex min-h-[48px] w-full cursor-pointer items-center justify-between text-[1.15rem] font-medium text-charcoal"
+        className="flex min-h-12 w-full cursor-pointer items-center justify-between text-[1.15rem] font-medium text-charcoal"
       >
         <span>{label}</span>
         <ChevronDown
@@ -266,7 +298,7 @@ function MobileDepartmentAccordion({
                         <Link
                           to={link.to}
                           onClick={onLinkClick}
-                          className="flex min-h-[38px] items-center text-[0.92rem] text-charcoal/85 transition-colors hover:text-olive"
+                          className="flex min-h-9.5 items-center text-[0.92rem] text-charcoal/85 transition-colors hover:text-olive"
                         >
                           {link.label}
                         </Link>
@@ -279,7 +311,7 @@ function MobileDepartmentAccordion({
               <Link
                 to={menu.editorial.ctaTo}
                 onClick={onLinkClick}
-                className="inline-flex min-h-[36px] items-center gap-1.5 border-b border-charcoal/40 text-[0.82rem] font-medium text-charcoal hover:border-olive hover:text-olive"
+                className="inline-flex min-h-9 items-center gap-1.5 border-b border-charcoal/40 text-[0.82rem] font-medium text-charcoal hover:border-olive hover:text-olive"
               >
                 {menu.editorial.ctaLabel}
                 <ArrowRight size={13} strokeWidth={1.6} aria-hidden="true" />

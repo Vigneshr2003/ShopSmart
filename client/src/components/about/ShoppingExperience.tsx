@@ -34,13 +34,13 @@ export function ShoppingExperience() {
   return (
     <section
       aria-label="The ShopSmart experience"
-      className="border-t border-border bg-surface py-12 sm:py-16 lg:py-20"
+      className="border-t border-border bg-surface py-10 sm:py-14 lg:py-16"
     >
       <Container>
-        <div className="mb-8 flex flex-col gap-2 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-7 flex flex-col gap-2 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="editorial-label mb-2 text-olive">Experience</p>
-            <h2 className="font-display text-[clamp(1.85rem,3.6vw,2.9rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-charcoal">
+            <p className="editorial-label mb-1.5 text-[0.625rem] text-olive">Experience</p>
+            <h2 className="font-display text-[clamp(1.55rem,2.6vw,2.2rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-charcoal">
               The ShopSmart experience.
             </h2>
           </div>

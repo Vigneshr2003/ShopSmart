@@ -1,14 +1,37 @@
 import { useParams } from "react-router-dom";
 import type { Department } from "../types/category.types";
-import { PRODUCTS } from "../data/products";
+import type {
+  ProductCategory,
+  ProductSubcategory,
+} from "../types/product.types";
+import { ProductCatalogView } from "../components/catalog/ProductCatalogView";
+import { BackButton } from "../components/common/BackButton";
 import { Button } from "../components/common/Button";
 import { Container } from "../components/common/Container";
 import { PageHero } from "../components/common/PageHero";
-import { ProductCard } from "../components/common/ProductCard";
 
 interface CategoryListingProps {
   readonly department: Department;
 }
+
+const VALID_CATEGORIES = new Set<ProductCategory>([
+  "clothing",
+  "footwear",
+  "accessories",
+]);
+
+const VALID_SUBCATEGORIES = new Set<ProductSubcategory>([
+  "shirts",
+  "t-shirts",
+  "trousers",
+  "jeans",
+  "shoes",
+  "watches",
+  "sunglasses",
+  "dresses",
+  "tops",
+  "bags",
+]);
 
 function formatSegment(value: string): string {
   return value
@@ -18,59 +41,68 @@ function formatSegment(value: string): string {
 }
 
 export function CategoryListing({ department }: CategoryListingProps) {
-  const { category = "all", subcategory } = useParams<{
+  const { category = "", subcategory } = useParams<{
     category: string;
     subcategory?: string;
   }>();
 
-  const heading = subcategory
-    ? formatSegment(subcategory)
-    : formatSegment(category);
-
   const departmentLabel = department === "men" ? "Men" : "Women";
+  const validCategory = VALID_CATEGORIES.has(category as ProductCategory)
+    ? (category as ProductCategory)
+    : undefined;
+  const validSubcategory =
+    subcategory && VALID_SUBCATEGORIES.has(subcategory as ProductSubcategory)
+      ? (subcategory as ProductSubcategory)
+      : undefined;
 
-  const filtered = PRODUCTS.filter((product) => {
-    const matchesDepartment =
-      product.department === department || product.department === "unisex";
-    if (!matchesDepartment) {
-      return false;
-    }
-    if (subcategory) {
-      return product.category === subcategory;
-    }
-    return true;
-  });
+  const isInvalidRoute =
+    !validCategory || (Boolean(subcategory) && !validSubcategory);
 
-  const displayItems =
-    filtered.length > 0
-      ? filtered
-      : PRODUCTS.filter(
-          (product) =>
-            product.department === department || product.department === "unisex",
-        );
+  const heading = validSubcategory
+    ? formatSegment(validSubcategory)
+    : validCategory
+      ? `All ${formatSegment(validCategory)}`
+      : formatSegment(category || "Collection");
 
   return (
     <>
       <PageHero
-        eyebrow={`${departmentLabel} · ${formatSegment(category)}`}
+        eyebrow={`${departmentLabel}${validCategory ? ` · ${formatSegment(validCategory)}` : ""}`}
         title={heading}
         description={
-          filtered.length > 0
-            ? `Previewing ${filtered.length} curated ${departmentLabel.toLowerCase()} piece${filtered.length === 1 ? "" : "s"} in ${heading}.`
-            : `No dedicated mock items exist yet for ${heading}; showing related ${departmentLabel.toLowerCase()} preview pieces below.`
+          validSubcategory
+            ? `Browse ${departmentLabel.toLowerCase()}'s ${formatSegment(validSubcategory).toLowerCase()}.`
+            : `Explore all ${departmentLabel.toLowerCase()}'s ${formatSegment(category).toLowerCase()}.`
         }
-        meta="Category Preview"
+        backButton={<BackButton fallbackTo={`/${department}`} />}
       />
 
-      <section className="py-14 sm:py-20">
+      <section className="py-7 sm:py-9 lg:rounded-b-[32px]">
         <Container>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-            {displayItems.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {isInvalidRoute ? (
+            <div className="border border-border bg-surface px-6 py-12 text-center">
+              <p className="font-display text-[1.35rem] font-semibold text-charcoal">
+                Category not found
+              </p>
+              <p className="mt-1.5 text-[0.88rem] text-muted">
+                Browse all available {departmentLabel.toLowerCase()} products instead.
+              </p>
+              <div className="mt-5">
+                <Button to={`/${department}`} variant="primary" showArrow>
+                  View {departmentLabel}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <ProductCatalogView
+              gender={department}
+              category={validCategory}
+              subcategory={validSubcategory}
+              pageSize={15}
+            />
+          )}
 
-          <div className="mt-14 border-t border-border pt-8">
+          <div className="mt-8 border-t border-border pt-5">
             <Button to={`/${department}`} variant="ghost" showArrow>
               Back to {departmentLabel}
             </Button>

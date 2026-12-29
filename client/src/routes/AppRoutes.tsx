@@ -1,7 +1,9 @@
 import { createBrowserRouter } from "react-router-dom";
+import { RequireAuth } from "../components/auth/RequireAuth";
 import { MainLayout } from "../layouts/MainLayout";
 import { About } from "../pages/About";
 import { Account } from "../pages/Account";
+import { Auth } from "../pages/Auth";
 import { Cart } from "../pages/Cart";
 import { CategoryListing } from "../pages/CategoryListing";
 import { Contact } from "../pages/Contact";
@@ -9,6 +11,7 @@ import { FAQ } from "../pages/FAQ";
 import { Home } from "../pages/Home";
 import { Men } from "../pages/Men";
 import { NotFound } from "../pages/NotFound";
+import { Orders } from "../pages/Orders";
 import { ProductDetail } from "../pages/ProductDetail";
 import { Search } from "../pages/Search";
 import { Wishlist } from "../pages/Wishlist";
@@ -39,9 +42,32 @@ export const router = createBrowserRouter([
       { path: "contact", element: <Contact /> },
       { path: "faq", element: <FAQ /> },
       { path: "search", element: <Search /> },
-      { path: "wishlist", element: <Wishlist /> },
       { path: "cart", element: <Cart /> },
-      { path: "account", element: <Account /> },
+      { path: "login", element: <Auth /> },
+      {
+        path: "account",
+        element: (
+          <RequireAuth>
+            <Account />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "orders",
+        element: (
+          <RequireAuth>
+            <Orders />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "wishlist",
+        element: (
+          <RequireAuth>
+            <Wishlist />
+          </RequireAuth>
+        ),
+      },
       { path: "products/:slug", element: <ProductDetail /> },
     ],
   },

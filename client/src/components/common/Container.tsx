@@ -6,13 +6,13 @@ interface ContainerProps {
 }
 
 /**
- * Responsive editorial container matching the 16–20px mobile,
- * 24–32px tablet, and 40–64px desktop gutter specification.
+ * Balanced responsive container capped at 1440px so cards, images, and headings
+ * retain refined proportions even on ultrawide desktop displays.
  */
 export function Container({ children, className = "" }: ContainerProps) {
   return (
     <div
-      className={`mx-auto w-full max-w-[1560px] px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 ${className}`}
+      className={`mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:px-10 ${className}`}
     >
       {children}
     </div>

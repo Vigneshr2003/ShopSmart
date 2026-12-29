@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { MOTION_EASE } from "../../config/motion";
-import { PRODUCTS, formatINR } from "../../data/products";
+import { resolveImageUrl } from "../../lib/api";
+import { fetchProducts, formatINR } from "../../lib/productsApi";
+import type { Product } from "../../types/product.types";
 import { Container } from "../common/Container";
 
 interface SearchOverlayProps {
@@ -12,10 +15,13 @@ interface SearchOverlayProps {
 }
 
 /**
- * Minimal slide-down search drawer filtering the local storefront catalogue.
+ * Slide-down search drawer wired directly to GET /api/products with
+ * debouncing and AbortController request cancellation.
  */
 export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -41,18 +47,36 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     };
   }, [isOpen, onClose]);
 
-  const results = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) {
-      return PRODUCTS.slice(0, 4);
+  useEffect(() => {
+    if (!isOpen) {
+      return;
     }
-    return PRODUCTS.filter(
-      (product) =>
-        product.name.toLowerCase().includes(trimmed) ||
-        product.category.toLowerCase().includes(trimmed) ||
-        product.subtitle.toLowerCase().includes(trimmed),
-    ).slice(0, 4);
-  }, [query]);
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setIsLoading(true);
+      fetchProducts(
+        { search: query.trim() || undefined, limit: 4 },
+        controller.signal,
+      )
+        .then((res) => setResults(res.products))
+        .catch((err) => {
+          if (!axios.isCancel(err) && !controller.signal.aborted) {
+            setResults([]);
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsLoading(false);
+          }
+        });
+    }, 220);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, query]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -103,8 +127,8 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search shirts, trousers, dresses, accessories..."
-                  className="w-full bg-transparent font-display text-[1.25rem] text-charcoal placeholder:text-muted/60 focus:outline-none sm:text-[1.6rem]"
+                  placeholder="Search shirts, trousers, dresses, watches, bags..."
+                  className="w-full bg-transparent font-display text-[1.2rem] text-charcoal placeholder:text-muted/60 focus:outline-none sm:text-[1.5rem]"
                 />
                 <button
                   type="button"
@@ -116,9 +140,13 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                 </button>
               </form>
 
-              <div className="mt-6 flex items-center justify-between">
+              <div className="mt-5 flex items-center justify-between">
                 <p className="editorial-label text-muted">
-                  {query.trim() ? "Matching pieces" : "Suggested pieces"}
+                  {isLoading
+                    ? "Searching..."
+                    : query.trim()
+                      ? "Matching products"
+                      : "Popular products"}
                 </p>
                 <Link
                   to={
@@ -134,7 +162,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                 </Link>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
                 {results.length > 0 ? (
                   results.map((product) => (
                     <Link
@@ -145,24 +173,32 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                     >
                       <div className="aspect-[3/4] overflow-hidden bg-ivory-soft">
                         <img
-                          src={product.image}
-                          alt={product.alt}
+                          src={resolveImageUrl(product.thumbnail)}
+                          alt={product.title}
+                          loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                       </div>
-                      <p className="mt-2.5 text-[0.88rem] font-medium text-charcoal transition-colors group-hover:text-olive">
-                        {product.name}
+                      <p className="mt-2 truncate text-[0.86rem] font-medium text-charcoal transition-colors group-hover:text-olive">
+                        {product.title}
                       </p>
-                      <p className="mt-0.5 text-[0.82rem] text-muted">
-                        {formatINR(product.priceINR)}
+                      <p className="mt-0.5 text-[0.82rem] text-muted tabular-nums">
+                        {formatINR(
+                          product.discountPercentage > 0
+                            ? product.salePrice
+                            : product.price,
+                        )}
                       </p>
                     </Link>
                   ))
                 ) : (
-                  <p className="col-span-full py-6 text-[0.95rem] text-muted">
-                    No pieces matched &ldquo;{query.trim()}&rdquo;. Try
-                    searching for shirts, linen, or olive.
-                  </p>
+                  !isLoading && (
+                    <p className="col-span-full py-6 text-[0.94rem] text-muted">
+                      {query.trim()
+                        ? `No products matched "${query.trim()}".`
+                        : "No products available yet."}
+                    </p>
+                  )
                 )}
               </div>
             </Container>

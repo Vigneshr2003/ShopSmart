@@ -107,21 +107,21 @@ export function ProductCarousel({
   return (
     <div className="relative" role="region" aria-label={ariaLabel}>
       {/* Inline Heading + View All + Arrows Row */}
-      <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {heading && (
-            <h2 className="font-display text-[clamp(1.65rem,3vw,2.4rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-charcoal">
+            <h2 className="font-display text-[clamp(1.4rem,2.3vw,1.95rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-charcoal">
               {heading}
             </h2>
           )}
           {description && (
-            <p className="mt-1 max-w-lg text-[0.9rem] leading-[1.45] text-muted">
+            <p className="mt-1 max-w-lg text-[0.86rem] leading-[1.45] text-muted">
               {description}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-4 sm:justify-end">
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
           {viewAllTo && (
             <Button to={viewAllTo} variant="ghost" showArrow>
               View all
@@ -134,18 +134,18 @@ export function ProductCarousel({
               onClick={() => scrollByStep("prev")}
               disabled={!canPrev}
               aria-label="Scroll to previous products"
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-border bg-surface text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-charcoal hover:text-ivory disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-surface disabled:hover:text-charcoal"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-border bg-surface text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-charcoal hover:text-ivory disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-surface disabled:hover:text-charcoal"
             >
-              <ChevronLeft size={17} strokeWidth={1.6} />
+              <ChevronLeft size={16} strokeWidth={1.6} />
             </button>
             <button
               type="button"
               onClick={() => scrollByStep("next")}
               disabled={!canNext}
               aria-label="Scroll to next products"
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-border bg-surface text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-charcoal hover:text-ivory disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-surface disabled:hover:text-charcoal"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-border bg-surface text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-charcoal hover:text-ivory disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-surface disabled:hover:text-charcoal"
             >
-              <ChevronRight size={17} strokeWidth={1.6} />
+              <ChevronRight size={16} strokeWidth={1.6} />
             </button>
           </div>
         </div>
@@ -161,12 +161,12 @@ export function ProductCarousel({
         onPointerLeave={handlePointerUp}
         onClickCapture={handleClickCapture}
         tabIndex={0}
-        className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1 active:cursor-grabbing sm:gap-5 lg:gap-6"
+        className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3.5 overflow-x-auto pb-1 active:cursor-grabbing sm:gap-4 lg:gap-5"
       >
         {products.map((product) => (
           <div
             key={product.id}
-            className="w-[46%] min-w-[200px] shrink-0 snap-start sm:w-[31.5%] lg:w-[23.4%]"
+            className="w-[46%] min-w-[175px] shrink-0 snap-start sm:w-[30%] lg:w-[22%] xl:w-[19%]"
           >
             <ProductCard product={product} />
           </div>

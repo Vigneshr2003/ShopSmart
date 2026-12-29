@@ -120,13 +120,13 @@ export function BrandPhilosophy() {
     <section
       ref={sectionRef}
       aria-label="Our philosophy"
-      className="bg-charcoal py-14 text-ivory sm:py-20 lg:py-28"
+      className="bg-charcoal py-12 text-ivory sm:py-16 lg:py-20"
     >
       <Container>
-        <p className="editorial-label mb-5 text-olive-light">Our Philosophy</p>
+        <p className="editorial-label mb-3 text-[0.625rem] text-olive-light">Our Philosophy</p>
 
         {/* Scroll-illuminated Manifesto Headline */}
-        <h2 className="max-w-4xl font-display text-[clamp(2.4rem,6.5vw,5.6rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-ivory">
+        <h2 className="max-w-3xl font-display text-[clamp(1.9rem,4.4vw,3.75rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-ivory">
           {MANIFESTO_WORDS.map((word) => (
             <span
               key={word}

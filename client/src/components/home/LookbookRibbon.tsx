@@ -208,31 +208,31 @@ export function LookbookRibbon() {
       aria-label="Trending this season"
       className="overflow-hidden border-b border-border bg-ivory py-8 sm:py-10 lg:py-12"
     >
-      <Container className="mb-4 flex items-baseline justify-between gap-4 sm:mb-5">
-        <h2 className="font-display text-[clamp(1.65rem,3vw,2.35rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-charcoal">
+      <Container className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 className="font-display text-[clamp(1.4rem,2.3vw,1.95rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-charcoal">
           Trending Now
         </h2>
-        <p className="text-[0.8rem] text-muted lg:text-[0.84rem]">
+        <p className="text-[0.78rem] text-muted lg:text-[0.82rem]">
           <span className="lg:hidden">Swipe to explore</span>
-          <span className="hidden lg:inline">Scroll to browse the season edit</span>
+          <span className="hidden lg:inline">Scroll to browse highlights</span>
         </p>
       </Container>
 
-      <div className="no-scrollbar snap-x snap-mandatory overflow-x-auto px-4 sm:px-6 lg:overflow-visible lg:px-12">
+      <div className="no-scrollbar snap-x snap-mandatory overflow-x-auto px-4 sm:px-6 lg:overflow-visible lg:px-10">
         <div
           ref={trackRef}
-          className="flex w-max items-stretch gap-3.5 pb-1 sm:gap-5 lg:gap-6 lg:py-2 lg:will-change-transform"
+          className="flex w-max items-stretch gap-3 pb-1 sm:gap-4 lg:gap-5 lg:py-2 lg:will-change-transform"
         >
           {RIBBON_ITEMS.map((item) => (
             <Link
               key={item.id}
               to={item.to}
               data-ribbon-card
-              className="group relative flex w-[60vw] max-w-[248px] shrink-0 origin-center snap-start flex-col sm:w-[34vw] sm:max-w-[270px] lg:w-[22vw] lg:max-w-[310px]"
+              className="group relative flex w-[48vw] max-w-[195px] shrink-0 origin-center snap-start flex-col sm:w-[27vw] sm:max-w-[215px] lg:w-[16vw] lg:max-w-[230px]"
             >
               <div
                 data-ribbon-mask
-                className="relative aspect-[3/4] w-full overflow-hidden bg-ivory-soft will-change-[clip-path]"
+                className="relative aspect-[4/5] w-full overflow-hidden bg-ivory-soft will-change-[clip-path]"
               >
                 <img
                   src={item.image}

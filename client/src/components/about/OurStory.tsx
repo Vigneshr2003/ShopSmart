@@ -101,19 +101,19 @@ export function OurStory() {
     <section
       ref={sectionRef}
       aria-label="Our story"
-      className="overflow-x-clip bg-ivory py-12 sm:py-16 lg:py-24"
+      className="overflow-x-clip bg-ivory py-10 sm:py-14 lg:py-18"
     >
       <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
           {/* Editorial Story Copy */}
           <div className="lg:col-span-5">
-            <p className="editorial-label mb-3 text-olive">Our Story</p>
+            <p className="editorial-label mb-2 text-[0.625rem] text-olive">Our Story</p>
             <AnimatedHeading
               as="h2"
               lines={["Style begins", "with you."]}
-              className="font-display text-[clamp(2.2rem,4.6vw,3.9rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-charcoal"
+              className="font-display text-[clamp(1.75rem,3.3vw,2.75rem)] leading-[1.02] font-semibold tracking-[-0.03em] text-charcoal"
             />
-            <div className="mt-5 space-y-4 text-[0.96rem] leading-[1.72] text-muted sm:text-[1rem]">
+            <div className="mt-4 space-y-3 text-[0.92rem] leading-[1.68] text-muted">
               <p>
                 ShopSmart is built around a straightforward idea: finding
                 clothes you love should feel effortless, calm, and personal.

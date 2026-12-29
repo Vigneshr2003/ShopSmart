@@ -38,19 +38,19 @@ export function ExploreCollections() {
   return (
     <section
       aria-label="Explore our collections"
-      className="border-t border-border bg-ivory py-12 sm:py-16 lg:rounded-b-[32px] lg:py-20"
+      className="border-t border-border bg-ivory py-10 sm:py-12 lg:rounded-b-[32px] lg:py-16"
     >
       <Container>
-        <div className="mb-7 sm:mb-9">
-          <p className="editorial-label mb-2 text-olive">Start Exploring</p>
+        <div className="mb-6">
+          <p className="editorial-label mb-1.5 text-[0.625rem] text-olive">Start Exploring</p>
           <AnimatedHeading
             as="h2"
             lines={["Find what feels like you."]}
-            className="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.0] font-semibold tracking-[-0.035em] text-charcoal"
+            className="font-display text-[clamp(1.65rem,3vw,2.45rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-charcoal"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-7">
           {COLLECTION_LINKS.map((card, index) => (
             <motion.div
               key={card.id}
@@ -68,7 +68,7 @@ export function ExploreCollections() {
                 className="group block overflow-hidden bg-surface"
                 aria-label={card.title}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-ivory-soft">
+                <div className="relative aspect-[16/9] max-h-[320px] w-full overflow-hidden bg-ivory-soft">
                   <img
                     src={card.image}
                     srcSet={card.srcSet}

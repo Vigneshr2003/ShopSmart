@@ -82,6 +82,33 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--color-ivory-soft) 25%,
+      #f9f7f2 50%,
+      var(--color-ivory-soft) 75%
+    );
+    background-size: 200% 100%;
+    animation: shopsmart-shimmer 1.45s ease-in-out infinite;
+  }
+}
+
+@keyframes shopsmart-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: var(--color-ivory-soft);
+  }
 }
 
 /* Lenis smooth scroll baseline */

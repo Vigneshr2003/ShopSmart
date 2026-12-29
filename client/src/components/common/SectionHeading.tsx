@@ -28,17 +28,17 @@ export function SectionHeading({
     >
       <div className="min-w-0">
         {eyebrow && (
-          <p className={`editorial-label mb-1.5 text-[0.65rem] ${eyebrowColor}`}>
+          <p className={`editorial-label mb-1 text-[0.625rem] ${eyebrowColor}`}>
             {eyebrow}
           </p>
         )}
         <AnimatedHeading
           lines={lines}
           as="h2"
-          className={`font-display text-[clamp(1.65rem,3vw,2.4rem)] leading-[1.06] font-semibold tracking-[-0.03em] ${textColor}`}
+          className={`font-display text-[clamp(1.4rem,2.3vw,1.95rem)] leading-[1.1] font-semibold tracking-[-0.025em] ${textColor}`}
         />
         {description && (
-          <p className={`mt-1 max-w-lg text-[0.9rem] leading-[1.45] ${mutedColor}`}>
+          <p className={`mt-1 max-w-lg text-[0.875rem] leading-[1.45] ${mutedColor}`}>
             {description}
           </p>
         )}

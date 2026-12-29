@@ -1,69 +1,57 @@
-import collectionWomenImg from "../assets/images/optimized/collection-women-768.webp";
-import { PRODUCTS } from "../data/products";
-import { Container } from "../components/common/Container";
-import { ImageReveal } from "../components/common/ImageReveal";
-import { PageHero } from "../components/common/PageHero";
-import { ProductCard } from "../components/common/ProductCard";
+import collectionWomenImg from "../assets/images/optimized/collection-women-480.webp";
+import { ProductCatalogView } from "../components/catalog/ProductCatalogView";
+import { BackButton } from "../components/common/BackButton";
 import { Button } from "../components/common/Button";
+import { Container } from "../components/common/Container";
+import { PageHero } from "../components/common/PageHero";
+
+const WOMEN_SHORTCUTS = [
+  { label: "All Clothing", to: "/women/clothing" },
+  { label: "Dresses", to: "/women/clothing/dresses" },
+  { label: "Tops", to: "/women/clothing/tops" },
+  { label: "Shirts", to: "/women/clothing/shirts" },
+  { label: "Shoes", to: "/women/footwear/shoes" },
+  { label: "Bags", to: "/women/accessories/bags" },
+  { label: "Sunglasses", to: "/women/accessories/sunglasses" },
+] as const;
 
 export function Women() {
-  const womensProducts = PRODUCTS.filter(
-    (product) =>
-      product.department === "women" || product.department === "unisex",
-  );
-
   return (
     <>
       <PageHero
         eyebrow="Department · Women"
         title="Womenswear"
-        description="Warm ivory linens, sculpted knitwear, and minimal leather accessories shaped with quiet poise."
-        meta={`${womensProducts.length} Preview Pieces`}
+        description="Warm ivory linens, tailored shirts, knitwear, footwear, bags, and sunglasses."
+        backButton={<BackButton fallbackTo="/" />}
       />
 
-      <section className="py-14 sm:py-20">
+      <section className="py-7 sm:py-9 lg:rounded-b-[32px]">
         <Container>
-          <div className="mb-14 grid grid-cols-1 items-center gap-8 border-b border-border pb-14 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <ImageReveal
+          {/* Compact Department Shortcut Strip */}
+          <div className="mb-7 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:gap-6">
+            <div className="aspect-[4/5] w-20 shrink-0 overflow-hidden bg-ivory-soft sm:w-24">
+              <img
                 src={collectionWomenImg}
-                alt="ShopSmart womenswear ivory linen dress editorial"
-                aspectClass="aspect-[3/4]"
-                imgClassName="object-top"
+                alt="Womenswear editorial"
+                className="h-full w-full object-cover object-top"
               />
             </div>
-            <div className="lg:col-span-7 lg:pl-10">
-              <p className="editorial-label text-olive">Browse by category</p>
-              <h2 className="mt-3 font-display text-[clamp(2rem,4vw,3.2rem)] leading-[1.02] font-medium text-charcoal">
-                Effortless drapery.
-              </h2>
-              <p className="mt-4 max-w-lg text-[0.96rem] leading-[1.7] text-muted">
-                Lightweight department preview using local sample data. Full
-                filtering, sorting, and live inventory will connect in a later
-                phase.
+
+            <div>
+              <p className="editorial-label mb-2 text-[0.62rem] text-olive">
+                Quick Categories
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Button to="/women/clothing/dresses" variant="outline">
-                  Dresses
-                </Button>
-                <Button to="/women/clothing/tops" variant="outline">
-                  Tops
-                </Button>
-                <Button to="/women/footwear/shoes" variant="outline">
-                  Shoes
-                </Button>
-                <Button to="/women/accessories/bags" variant="outline">
-                  Bags
-                </Button>
+              <div className="flex flex-wrap gap-2">
+                {WOMEN_SHORTCUTS.map((link) => (
+                  <Button key={link.to} to={link.to} variant="outline">
+                    {link.label}
+                  </Button>
+                ))}
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-            {womensProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductCatalogView gender="women" pageSize={15} />
         </Container>
       </section>
     </>
