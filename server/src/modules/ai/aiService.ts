@@ -263,18 +263,10 @@ async function callGemini(params: {
 
       if (response.status === 404 && model !== FALLBACK_GEMINI_MODEL) {
         activeGeminiModel = FALLBACK_GEMINI_MODEL;
-        if (!ENV.isProduction) {
-          console.warn(
-            `[ShopSmart AI] Model "${model}" returned 404; switched to "${FALLBACK_GEMINI_MODEL}" for this session.`,
-          );
-        }
         continue;
       }
 
       if (!response.ok) {
-        if (!ENV.isProduction) {
-          console.warn(`[ShopSmart AI] Gemini (${model}) HTTP ${response.status}`);
-        }
         return null;
       }
 
@@ -283,13 +275,7 @@ async function callGemini(params: {
         candidates?: { content?: { parts?: { text?: string }[] } }[];
       };
       return payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-    } catch (err) {
-      if (!ENV.isProduction) {
-        console.warn(
-          "[ShopSmart AI] Gemini request failed:",
-          err instanceof Error ? err.message : "Unknown error",
-        );
-      }
+    } catch {
       return null;
     } finally {
       clearTimeout(timeoutId);

@@ -282,15 +282,15 @@ export async function verifySignupOtp(
     updatedAt: nowIso,
   };
 
-  await createUser(newUser);
+  const createdUser = await createUser(newUser);
   await deletePendingSignup(email);
 
-  const token = signAuthToken(newUser);
+  const token = signAuthToken(createdUser);
   setAuthCookie(res, token, "client");
 
   res.status(201).json({
     message: "Account verified and created successfully.",
-    user: toPublicUser(newUser),
+    user: toPublicUser(createdUser),
   });
 }
 

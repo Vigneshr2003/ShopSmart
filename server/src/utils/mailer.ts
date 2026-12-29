@@ -78,19 +78,13 @@ export async function sendOtpEmail({
     </div>
   `;
 
-  const info = await transporter.sendMail({
+  await transporter.sendMail({
     from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
     to,
     subject: `${otp} is your ShopSmart verification code`,
     text: `Hi ${safeName},\n\nYour ShopSmart verification code is: ${otp}\n\nThis code expires in ${expiresInMinutes} minutes.\nIf you did not request this, please ignore this email.`,
     html,
   });
-
-  if (!ENV.isProduction) {
-    console.log(
-      `[ShopSmart] OTP email queued for ${to} | from=${ENV.brevo.fromEmail} | messageId=${info.messageId}`,
-    );
-  }
 }
 
 interface OrderEmailItem {
@@ -232,19 +226,13 @@ export async function sendOrderConfirmationEmail(
     .map((item) => `- ${item.title} (x${item.quantity}): ${formatInrPlain(item.lineTotal)}`)
     .join("\n");
 
-  const info = await transporter.sendMail({
+  await transporter.sendMail({
     from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
     to: options.to,
     subject: `ShopSmart Order Confirmed — ${options.orderNumber}`,
     text: `Hi ${options.name},\n\nYour order ${options.orderNumber} (${paymentLabel}) is confirmed.\n\n${textItems}\n\nSubtotal: ${formatInrPlain(options.subtotal)}\nDelivery: ${options.deliveryFee === 0 ? "FREE" : formatInrPlain(options.deliveryFee)}\nTotal: ${formatInrPlain(options.totalAmount)}\n\nDelivery to:\n${addr.fullName}\n${addr.houseNumber}, ${addr.street}\n${addr.city}, ${addr.state} - ${addr.pinCode}\nPhone: ${addr.mobileNumber}`,
     html,
   });
-
-  if (!ENV.isProduction) {
-    console.log(
-      `[ShopSmart] Order confirmation email queued for ${options.to} | order=${options.orderNumber} | messageId=${info.messageId}`,
-    );
-  }
 }
 
 /**
@@ -289,17 +277,11 @@ export async function sendPasswordResetOtpEmail({
     </div>
   `;
 
-  const info = await transporter.sendMail({
+  await transporter.sendMail({
     from: `"${ENV.brevo.fromName}" <${ENV.brevo.fromEmail}>`,
     to,
     subject: `${otp} is your ShopSmart password reset code`,
     text: `Hi ${name},\n\nYour ShopSmart password reset code is: ${otp}\n\nThis code expires in ${expiresInMinutes} minutes.\nIf you did not request this, please ignore this email.`,
     html,
   });
-
-  if (!ENV.isProduction) {
-    console.log(
-      `[ShopSmart] Password reset OTP email queued for ${to} | messageId=${info.messageId}`,
-    );
-  }
 }
