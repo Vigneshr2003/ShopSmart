@@ -4,43 +4,43 @@ export const FAQ_ITEMS: readonly FaqEntry[] = [
   {
     id: "shipping",
     category: "Shipping & Delivery",
-    question: "How will shipping and dispatch work?",
+    question: "How much does shipping cost?",
     answer:
-      "Shipping zones, carrier options, and delivery timelines will be published once checkout and backend fulfillment go live in an upcoming phase.",
+      "Orders below ₹999 carry a flat ₹49 delivery fee. Orders of ₹999 or above (after product discounts) qualify for free delivery automatically at checkout.",
   },
   {
     id: "returns",
     category: "Returns & Refunds",
-    question: "What is the planned returns and exchange process?",
+    question: "Can I cancel an order after placing it?",
     answer:
-      "Detailed return eligibility, exchange instructions, and refund timelines will accompany the live storefront release. Currently this application is a frontend design preview.",
+      "Unpaid or Cash on Delivery orders in Placed or Confirmed status can be cancelled directly from your Order Details page, restoring item stock immediately. Paid online orders require support assistance for refund processing.",
   },
   {
     id: "sizing",
     category: "Fit & Care",
     question: "How are ShopSmart garments proportioned?",
     answer:
-      "Silhouettes across Men's and Women's collections favor clean, relaxed drapery in natural fibers—cotton poplin, heavyweight organic jersey, linen, and virgin wool.",
+      "Silhouettes across Men's and Women's collections favor clean, relaxed drapery in natural fibers—cotton poplin, heavyweight organic jersey, linen, and virgin wool. Select your preferred colour on a product page to see available sizes and live stock.",
   },
   {
     id: "orders",
-    category: "Orders",
-    question: "Can I place orders or save items to a bag right now?",
+    category: "Orders & Payments",
+    question: "Which payment methods are supported?",
     answer:
-      "Not yet. Wishlist icons, search, and product detail views are interactive frontend previews using local sample data. Authentication, cart state, and payments will be added in later phases.",
+      "ShopSmart supports Cash on Delivery (COD) and Razorpay Online Payments (currently running in Test Mode for safe demonstration). Prices, discounts, and stock availability are verified on the server before every order.",
   },
   {
     id: "privacy",
     category: "Company Policies",
-    question: "Privacy Policy (Preview Notice)",
+    question: "Privacy Policy",
     answer:
-      "ShopSmart's storefront preview stores only a temporary sessionStorage flag to ensure the opening brand introduction plays once per browser session. No personal data is transmitted.",
+      "We store only the information needed to operate your account, saved delivery addresses, wishlist, shopping bag, and orders. Passwords and verification codes are hashed securely, and authentication uses HttpOnly session cookies.",
   },
   {
     id: "terms",
     category: "Company Policies",
-    question: "Terms & Conditions (Preview Notice)",
+    question: "Terms & Conditions",
     answer:
-      "All sample products, INR prices, and editorial copy in this phase are for interface demonstration only and do not represent binding offers.",
+      "Inventory is reserved atomically during checkout and revalidated prior to confirmation. Online payments are currently configured in Razorpay Test Mode — no real funds are charged.",
   },
 ] as const;

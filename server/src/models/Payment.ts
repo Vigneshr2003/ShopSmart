@@ -14,7 +14,14 @@ export interface IPayment {
   razorpayOrderId: string | null;
   razorpayPaymentId: string | null;
   signatureVerified: boolean;
-  source: "cod" | "checkout_verify" | "webhook" | "reconcile" | "client_fail" | "expired";
+  source:
+    | "cod"
+    | "checkout_verify"
+    | "webhook"
+    | "reconcile"
+    | "client_fail"
+    | "expired"
+    | "admin_update";
   failureReason: string | null;
   rawStatus: string | null;
   verifiedAt: Date | null;
@@ -47,7 +54,15 @@ const paymentSchema = new Schema<IPayment>(
     signatureVerified: { type: Boolean, default: false, required: true },
     source: {
       type: String,
-      enum: ["cod", "checkout_verify", "webhook", "reconcile", "client_fail", "expired"],
+      enum: [
+        "cod",
+        "checkout_verify",
+        "webhook",
+        "reconcile",
+        "client_fail",
+        "expired",
+        "admin_update",
+      ],
       required: true,
     },
     failureReason: { type: String, default: null },

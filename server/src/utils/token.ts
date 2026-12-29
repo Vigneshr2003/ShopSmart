@@ -1,9 +1,45 @@
 import jwt from "jsonwebtoken";
-import type { CookieOptions, Response } from "express";
-import { AUTH_COOKIE_NAME, ENV } from "../config/env.js";
-import type { AuthTokenPayload, UserRecord } from "../types/auth.types.js";
+import type { CookieOptions, Request, Response } from "express";
+import {
+  ADMIN_AUTH_COOKIE_NAME,
+  CLIENT_AUTH_COOKIE_NAME,
+  ENV,
+} from "../config/env.js";
+import type {
+  AuthTokenPayload,
+  UserRecord,
+  UserRole,
+} from "../types/auth.types.js";
 
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function getAuthCookieName(portal: UserRole = "client"): string {
+  return portal === "admin" ? ADMIN_AUTH_COOKIE_NAME : CLIENT_AUTH_COOKIE_NAME;
+}
+
+/**
+ * Determines which isolated cookie to read/clear so client (localhost:5173) and
+ * admin (localhost:5174) sessions NEVER overwrite each other on the same browser.
+ */
+export function resolvePortalFromRequest(req: Request): UserRole {
+  const headerPortal = req.header("x-auth-portal")?.trim().toLowerCase();
+  if (headerPortal === "admin") return "admin";
+  if (headerPortal === "client") return "client";
+
+  const queryPortal =
+    typeof req.query.portal === "string"
+      ? req.query.portal.trim().toLowerCase()
+      : "";
+  if (queryPortal === "admin") return "admin";
+  if (queryPortal === "client") return "client";
+
+  const fullPath = `${req.baseUrl ?? ""}${req.path ?? ""}`;
+  if (fullPath.startsWith("/api/admin")) {
+    return "admin";
+  }
+
+  return "client";
+}
 
 export function signAuthToken(user: UserRecord): string {
   const payload: AuthTokenPayload = {
@@ -45,12 +81,19 @@ function getCookieOptions(): CookieOptions {
   };
 }
 
-export function setAuthCookie(res: Response, token: string): void {
-  res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
+export function setAuthCookie(
+  res: Response,
+  token: string,
+  portal: UserRole = "client",
+): void {
+  res.cookie(getAuthCookieName(portal), token, getCookieOptions());
 }
 
-export function clearAuthCookie(res: Response): void {
-  res.clearCookie(AUTH_COOKIE_NAME, {
+export function clearAuthCookie(
+  res: Response,
+  portal: UserRole = "client",
+): void {
+  res.clearCookie(getAuthCookieName(portal), {
     httpOnly: true,
     sameSite: ENV.isProduction ? "none" : "lax",
     secure: ENV.isProduction,

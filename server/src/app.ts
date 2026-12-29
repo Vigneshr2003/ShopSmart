@@ -3,10 +3,12 @@ import { fileURLToPath } from "node:url";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
-import type { Application } from "express";
+import type { Application, NextFunction, Request, Response } from "express";
 import { ENV } from "./config/env.js";
 import { handleRazorpayWebhook } from "./controller/paymentWebhookController.js";
 import addressRouter from "./routes/addressRoutes.js";
+import adminRouter from "./routes/adminRoutes.js";
+import aiRouter from "./routes/aiRoutes.js";
 import authRouter from "./routes/authRoutes.js";
 import cartRouter from "./routes/cartRoutes.js";
 import orderRouter from "./routes/orderRoutes.js";
@@ -23,6 +25,7 @@ app.use(
   cors({
     origin: ENV.allowedOrigins,
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "X-Auth-Portal"],
   }),
 );
 
@@ -51,11 +54,38 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/addresses", addressRouter);
+app.use("/api/admin", adminRouter);
+app.use("/api/ai", aiRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/products", productRouter);
 app.use("/api/users", userRouter);
 app.use("/api/wishlist", wishlistRouter);
+
+// Consistent JSON error handler so malformed JSON or unexpected errors never return raw HTML.
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    "type" in err &&
+    (err as { type?: string }).type === "entity.parse.failed"
+  ) {
+    res.status(400).json({ message: "Malformed JSON request body." });
+    return;
+  }
+
+  console.error("[ShopSmart] Unhandled server error:", err);
+  if (!res.headersSent) {
+    res.status(500).json({
+      message:
+        ENV.isProduction
+          ? "Internal server error. Please try again."
+          : err instanceof Error
+            ? err.message
+            : "Internal server error.",
+    });
+  }
+});
 
 export default app;

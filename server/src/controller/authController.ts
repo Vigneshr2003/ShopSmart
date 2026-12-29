@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
+import { z } from "zod";
 import { OTP_POLICY } from "../config/env.js";
+import { PasswordResetModel } from "../models/PasswordReset.js";
+import { UserModel } from "../models/User.js";
 import {
   loginSchema,
   requestSignupOtpSchema,
@@ -17,12 +20,26 @@ import {
 } from "../modules/auth/authStore.js";
 import { toPublicUser } from "../types/auth.types.js";
 import type { UserRecord } from "../types/auth.types.js";
-import { sendOtpEmail } from "../utils/mailer.js";
+import { sendOtpEmail, sendPasswordResetOtpEmail } from "../utils/mailer.js";
 import {
   clearAuthCookie,
+  resolvePortalFromRequest,
   setAuthCookie,
   signAuthToken,
 } from "../utils/token.js";
+
+const forgotPasswordRequestSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address.").toLowerCase(),
+});
+
+const forgotPasswordResetSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address.").toLowerCase(),
+  otp: z.string().trim().regex(/^\d{6}$/, "Please enter the 6-digit verification code."),
+  newPassword: z
+    .string()
+    .min(6, "New password must be at least 6 characters.")
+    .max(128, "New password is too long."),
+});
 
 const BCRYPT_ROUNDS = 10;
 
@@ -269,7 +286,7 @@ export async function verifySignupOtp(
   await deletePendingSignup(email);
 
   const token = signAuthToken(newUser);
-  setAuthCookie(res, token);
+  setAuthCookie(res, token, "client");
 
   res.status(201).json({
     message: "Account verified and created successfully.",
@@ -315,7 +332,7 @@ export async function login(req: Request, res: Response): Promise<void> {
   }
 
   const token = signAuthToken(user);
-  setAuthCookie(res, token);
+  setAuthCookie(res, token, portal ?? user.role);
 
   res.status(200).json({
     message: "Signed in successfully.",
@@ -323,8 +340,9 @@ export async function login(req: Request, res: Response): Promise<void> {
   });
 }
 
-export function logout(_req: Request, res: Response): void {
-  clearAuthCookie(res);
+export function logout(req: Request, res: Response): void {
+  const portal = resolvePortalFromRequest(req);
+  clearAuthCookie(res, portal);
   res.status(200).json({ message: "Signed out successfully." });
 }
 
@@ -334,4 +352,149 @@ export function getCurrentUser(req: Request, res: Response): void {
     return;
   }
   res.status(200).json({ user: req.user });
+}
+
+/**
+ * POST /api/auth/forgot-password/request-otp
+ * Sends a 6-digit password reset OTP if the account exists, returning a neutral
+ * success response so account existence is never leaked.
+ */
+export async function requestPasswordResetOtp(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const parsed = forgotPasswordRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      message: parsed.error.issues[0]?.message ?? "Invalid email address.",
+    });
+    return;
+  }
+
+  const { email } = parsed.data;
+  const user = await findUserByEmail(email);
+  const neutralMessage =
+    "If an account exists for that email, a 6-digit reset code has been sent.";
+  const resendAfterSeconds = Math.round(OTP_POLICY.resendCooldownMs / 1000);
+
+  if (!user) {
+    res.status(200).json({ message: neutralMessage, resendAfterSeconds });
+    return;
+  }
+
+  const existing = await PasswordResetModel.findOne({ email }).lean();
+  const now = Date.now();
+  if (existing && now < existing.resendAvailableAt.getTime()) {
+    const waitSeconds = Math.ceil(
+      (existing.resendAvailableAt.getTime() - now) / 1000,
+    );
+    res.status(429).json({
+      message: `Please wait ${waitSeconds}s before requesting another reset code.`,
+    });
+    return;
+  }
+
+  const otp = generateOtp();
+  const otpHash = await bcrypt.hash(otp, BCRYPT_ROUNDS);
+
+  await PasswordResetModel.findOneAndUpdate(
+    { email },
+    {
+      email,
+      otpHash,
+      expiresAt: new Date(now + OTP_POLICY.expiresInMs),
+      resendAvailableAt: new Date(now + OTP_POLICY.resendCooldownMs),
+      attempts: 0,
+    },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+  );
+
+  try {
+    await sendPasswordResetOtpEmail({
+      to: email,
+      name: user.name,
+      otp,
+      expiresInMinutes: Math.round(OTP_POLICY.expiresInMs / 60000),
+    });
+  } catch (error) {
+    await PasswordResetModel.deleteOne({ email });
+    handleMailError(error, res);
+    return;
+  }
+
+  res.status(200).json({ message: neutralMessage, resendAfterSeconds });
+}
+
+/**
+ * POST /api/auth/forgot-password/reset
+ * Verifies the 6-digit OTP and updates the user's password hash in MongoDB.
+ */
+export async function resetPasswordWithOtp(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const parsed = forgotPasswordResetSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      message: parsed.error.issues[0]?.message ?? "Invalid reset details.",
+    });
+    return;
+  }
+
+  const { email, otp, newPassword } = parsed.data;
+  const record = await PasswordResetModel.findOne({ email });
+
+  if (!record) {
+    res.status(404).json({
+      message: "No active reset request found. Please request a new code.",
+    });
+    return;
+  }
+
+  if (Date.now() > record.expiresAt.getTime()) {
+    await PasswordResetModel.deleteOne({ email });
+    res.status(410).json({
+      message: "Reset code has expired. Please request a new code.",
+    });
+    return;
+  }
+
+  if (record.attempts >= OTP_POLICY.maxAttempts) {
+    await PasswordResetModel.deleteOne({ email });
+    res.status(429).json({
+      message: "Too many incorrect attempts. Please request a new code.",
+    });
+    return;
+  }
+
+  const isMatch = await bcrypt.compare(otp, record.otpHash);
+  if (!isMatch) {
+    record.attempts += 1;
+    await record.save();
+    const remaining = OTP_POLICY.maxAttempts - record.attempts;
+    res.status(400).json({
+      message:
+        remaining > 0
+          ? `Incorrect code. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
+          : "Incorrect code. Maximum attempts reached; please request a new code.",
+    });
+    return;
+  }
+
+  const newHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  const updated = await UserModel.updateOne(
+    { email },
+    { $set: { passwordHash: newHash } },
+  );
+
+  await PasswordResetModel.deleteOne({ email });
+
+  if (updated.matchedCount === 0) {
+    res.status(404).json({ message: "Account not found." });
+    return;
+  }
+
+  res.status(200).json({
+    message: "Password reset successfully. You can now sign in with your new password.",
+  });
 }

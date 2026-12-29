@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { MOTION_DURATION, MOTION_EASE } from "../config/motion";
 import { Footer } from "../components/layout/Footer";
 import { Navbar } from "../components/layout/Navbar";
+import { ShopSmartAssistant } from "../components/ai/ShopSmartAssistant";
 import { SmoothScrollProvider } from "../components/common/SmoothScrollProvider";
 
 /**
@@ -65,6 +66,8 @@ export function MainLayout() {
         <div className="relative z-0 lg:sticky lg:bottom-0">
           <Footer />
         </div>
+
+        <ShopSmartAssistant />
       </div>
     </SmoothScrollProvider>
   );

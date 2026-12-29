@@ -20,6 +20,8 @@ if (isProduction && !jwtSecret) {
 const razorpayKeyId = process.env.RAZORPAY_KEY_ID?.trim() || "";
 const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET?.trim() || "";
 const razorpayWebhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || "";
+const geminiApiKey = process.env.GEMINI_API_KEY?.trim() || "";
+const geminiModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
 export const ENV = {
   port: Number(process.env.PORT) || 5000,
@@ -42,9 +44,15 @@ export const ENV = {
     keySecret: razorpayKeySecret,
     webhookSecret: razorpayWebhookSecret,
   },
+  gemini: {
+    apiKey: geminiApiKey,
+    model: geminiModel,
+  },
 } as const;
 
-export const AUTH_COOKIE_NAME = "shopsmart_token";
+export const CLIENT_AUTH_COOKIE_NAME = "shopsmart_client_token";
+export const ADMIN_AUTH_COOKIE_NAME = "shopsmart_admin_token";
+export const AUTH_COOKIE_NAME = CLIENT_AUTH_COOKIE_NAME;
 
 export const OTP_POLICY = {
   expiresInMs: 10 * 60 * 1000, // 10 minutes

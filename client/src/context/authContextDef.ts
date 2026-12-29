@@ -40,6 +40,17 @@ export interface AuthContextValue {
   ) => Promise<OtpRequestResult>;
   readonly resendSignupOtp: (email: string) => Promise<OtpRequestResult>;
   readonly verifySignupOtp: (payload: VerifyOtpPayload) => Promise<AuthUser>;
+  readonly requestPasswordResetOtp: (email: string) => Promise<OtpRequestResult>;
+  readonly resetPasswordWithOtp: (payload: {
+    email: string;
+    otp: string;
+    newPassword: string;
+  }) => Promise<string>;
+  readonly updateProfile: (name: string) => Promise<AuthUser>;
+  readonly changePassword: (payload: {
+    currentPassword: string;
+    newPassword: string;
+  }) => Promise<string>;
   readonly login: (payload: LoginPayload) => Promise<AuthUser>;
   readonly logout: () => Promise<void>;
 }

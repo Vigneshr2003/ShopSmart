@@ -9,6 +9,7 @@ import {
   Minus,
   Plus,
   RefreshCw,
+  Sparkles,
   Star,
 } from "lucide-react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -722,7 +723,24 @@ export function ProductDetail() {
               </div>
             )}
 
-            <dl className="mt-6 divide-y divide-border border-t border-b border-border text-[0.82rem]">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("shopsmart:open-ai", {
+                    detail: {
+                      prompt: `Tell me about ${product.title} — what sizes and colours are currently in stock?`,
+                    },
+                  }),
+                )
+              }
+              className="mt-3 inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-2 border border-border bg-ivory/60 px-4 text-[0.74rem] font-medium uppercase tracking-[0.09em] text-charcoal transition-colors hover:border-olive hover:text-olive"
+            >
+              <Sparkles size={14} strokeWidth={1.7} aria-hidden="true" />
+              <span>Ask ShopSmart AI about this item</span>
+            </button>
+
+            <dl className="mt-5 divide-y divide-border border-t border-b border-border text-[0.82rem]">
               <div className="flex justify-between gap-4 py-2.5">
                 <dt className="text-muted">SKU</dt>
                 <dd className="font-medium text-charcoal">

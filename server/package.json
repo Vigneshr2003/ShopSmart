@@ -11,7 +11,8 @@
     "seed:products:dry": "tsx scripts/seedProducts.ts --dry-run",
     "seed:products": "tsx scripts/seedProducts.ts",
     "migrate:variants:dry": "tsx scripts/migrateProductVariants.ts --dry-run",
-    "migrate:variants": "tsx scripts/migrateProductVariants.ts"
+    "migrate:variants": "tsx scripts/migrateProductVariants.ts",
+    "create:admin": "tsx scripts/createAdmin.ts"
   },
   "keywords": [],
   "author": "",

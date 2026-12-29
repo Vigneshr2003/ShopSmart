@@ -1,25 +1,53 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { FAQ_ITEMS } from "../data/faq";
 import { MOTION_EASE } from "../config/motion";
 import { Container } from "../components/common/Container";
 import { PageHero } from "../components/common/PageHero";
 import { Button } from "../components/common/Button";
 
+function resolveHashId(hash: string): string | null {
+  const clean = hash.replace(/^#/, "").trim();
+  if (!clean) return null;
+  return FAQ_ITEMS.some((item) => item.id === clean) ? clean : null;
+}
+
 export function FAQ() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
+  const { hash } = useLocation();
+  const matchedHashId = resolveHashId(hash);
+  const [openId, setOpenId] = useState<string | null>(
+    matchedHashId ?? FAQ_ITEMS[0]?.id ?? null,
+  );
+  const [prevHash, setPrevHash] = useState(hash);
+
+  // Sync open accordion item immediately whenever navigating to a different /faq#hash.
+  if (hash !== prevHash) {
+    setPrevHash(hash);
+    if (matchedHashId) {
+      setOpenId(matchedHashId);
+    }
+  }
+
+  useEffect(() => {
+    if (!matchedHashId) return;
+    const el = document.getElementById(matchedHashId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [matchedHashId]);
 
   return (
     <>
       <PageHero
         eyebrow="Help Centre"
         title="FAQ"
-        description="Shipping, returns, garment care, and policy notices for the current ShopSmart storefront preview."
+        description="Shipping charges, order cancellations, payments, fit guidance, and store policies."
         meta={`${FAQ_ITEMS.length} Topics`}
       />
 
-      <section className="py-14 sm:py-20">
+      <section className="py-12 sm:py-16 lg:rounded-b-[32px]">
         <Container>
           <div className="mx-auto max-w-3xl divide-y divide-border border-t border-b border-border">
             {FAQ_ITEMS.map((item) => {
@@ -36,7 +64,7 @@ export function FAQ() {
                       <span className="editorial-label text-[0.64rem] text-olive">
                         {item.category}
                       </span>
-                      <span className="mt-1.5 block font-display text-[1.45rem] font-medium text-charcoal transition-colors group-hover:text-olive sm:text-[1.65rem]">
+                      <span className="mt-1.5 block font-display text-[1.35rem] font-medium text-charcoal transition-colors group-hover:text-olive sm:text-[1.55rem]">
                         {item.question}
                       </span>
                     </div>
@@ -61,7 +89,7 @@ export function FAQ() {
                         transition={{ duration: 0.28, ease: MOTION_EASE.editorial }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-6 text-[0.95rem] leading-[1.75] text-muted">
+                        <p className="pb-6 text-[0.94rem] leading-[1.7] text-muted">
                           {item.answer}
                         </p>
                       </motion.div>
@@ -72,10 +100,8 @@ export function FAQ() {
             })}
           </div>
 
-          <div className="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-between gap-4">
-            <p className="text-[0.92rem] text-muted">
-              Need more information?
-            </p>
+          <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-4">
+            <p className="text-[0.9rem] text-muted">Need more information?</p>
             <Button to="/contact" variant="ghost" showArrow>
               Contact our studio
             </Button>

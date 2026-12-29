@@ -79,6 +79,52 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
     [],
   );
 
+  const requestPasswordResetOtp = useCallback(
+    async (email: string): Promise<OtpRequestResult> => {
+      const { data } = await api.post<OtpRequestResult>(
+        "/auth/forgot-password/request-otp",
+        { email },
+      );
+      return data;
+    },
+    [],
+  );
+
+  const resetPasswordWithOtp = useCallback(
+    async (payload: {
+      email: string;
+      otp: string;
+      newPassword: string;
+    }): Promise<string> => {
+      const { data } = await api.post<{ message: string }>(
+        "/auth/forgot-password/reset",
+        payload,
+      );
+      return data.message;
+    },
+    [],
+  );
+
+  const updateProfile = useCallback(async (name: string): Promise<AuthUser> => {
+    const { data } = await api.patch<{ user: AuthUser }>("/users/me", { name });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const changePassword = useCallback(
+    async (payload: {
+      currentPassword: string;
+      newPassword: string;
+    }): Promise<string> => {
+      const { data } = await api.patch<{ message: string }>(
+        "/users/me/password",
+        payload,
+      );
+      return data.message;
+    },
+    [],
+  );
+
   const login = useCallback(
     async (payload: LoginPayload): Promise<AuthUser> => {
       const { data } = await api.post<{ user: AuthUser }>("/auth/login", {
@@ -108,6 +154,10 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
         requestSignupOtp,
         resendSignupOtp,
         verifySignupOtp,
+        requestPasswordResetOtp,
+        resetPasswordWithOtp,
+        updateProfile,
+        changePassword,
         login,
         logout,
       }}

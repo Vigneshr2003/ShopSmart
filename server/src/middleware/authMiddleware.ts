@@ -1,19 +1,25 @@
 import type { NextFunction, Request, Response } from "express";
-import { AUTH_COOKIE_NAME } from "../config/env.js";
 import { findUserById } from "../modules/auth/authStore.js";
 import { toPublicUser } from "../types/auth.types.js";
 import type { UserRole } from "../types/auth.types.js";
-import { verifyAuthToken } from "../utils/token.js";
+import {
+  getAuthCookieName,
+  resolvePortalFromRequest,
+  verifyAuthToken,
+} from "../utils/token.js";
 
 /**
- * Verifies the HttpOnly JWT cookie and attaches the safe user record to req.user.
+ * Verifies the portal-scoped HttpOnly JWT cookie and attaches req.user.
+ * Client and Admin sessions stay completely isolated on localhost.
  */
 export async function requireAuth(
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const token = req.cookies?.[AUTH_COOKIE_NAME] as string | undefined;
+  const portal = resolvePortalFromRequest(req);
+  const cookieName = getAuthCookieName(portal);
+  const token = req.cookies?.[cookieName] as string | undefined;
 
   if (!token) {
     res.status(401).json({ message: "Authentication required. Please log in." });
@@ -38,7 +44,6 @@ export async function requireAuth(
 
 /**
  * Enforces Role-Based Access Control (RBAC) after requireAuth.
- * Example: router.get("/admin/orders", requireAuth, requireRole("admin"), handler)
  */
 export function requireRole(...allowedRoles: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
