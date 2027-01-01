@@ -91,6 +91,11 @@ export function OrderDetail() {
 
   const handleCancel = async () => {
     if (!order || actionBusy) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel order ${order.orderNumber}?`,
+    );
+    if (!confirmed) return;
+
     setActionBusy("cancel");
     setActionMessage(null);
     try {
