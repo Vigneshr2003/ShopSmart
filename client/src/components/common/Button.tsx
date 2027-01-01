@@ -1,6 +1,6 @@
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import type { ReactNode } from "react";
+import type { FocusEventHandler, PointerEventHandler, ReactNode } from "react";
 
 type ButtonVariant = "primary" | "outline" | "light" | "outlineLight" | "ghost";
 type ButtonSize = "md" | "lg";
@@ -25,6 +25,8 @@ interface ActionButtonProps extends BaseProps {
   readonly type?: "button" | "submit" | "reset";
   readonly disabled?: boolean;
   readonly loading?: boolean;
+  readonly onPointerEnter?: PointerEventHandler<HTMLButtonElement>;
+  readonly onFocus?: FocusEventHandler<HTMLButtonElement>;
 }
 
 export type ButtonProps = LinkButtonProps | ActionButtonProps;
@@ -99,6 +101,8 @@ export function Button(props: ButtonProps) {
       <button
         type={props.type ?? "button"}
         onClick={props.onClick}
+        onPointerEnter={props.onPointerEnter}
+        onFocus={props.onFocus}
         disabled={props.disabled || props.loading}
         aria-busy={props.loading || undefined}
         className={`${ghostClasses} disabled:cursor-not-allowed disabled:opacity-50`}
@@ -189,6 +193,8 @@ export function Button(props: ButtonProps) {
     <button
       type={props.type ?? "button"}
       onClick={props.onClick}
+      onPointerEnter={props.onPointerEnter}
+      onFocus={props.onFocus}
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={`${classes} disabled:cursor-not-allowed disabled:opacity-60`}
