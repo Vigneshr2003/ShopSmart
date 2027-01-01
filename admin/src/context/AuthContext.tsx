@@ -11,7 +11,9 @@ export function AuthProvider({ children }: { readonly children: ReactNode }) {
   useEffect(() => {
     let active = true;
     api
-      .get<{ user: AdminAuthUser }>("/auth/me")
+      // Render may need time to wake after inactivity; don't hold the admin
+      // app's auth state indefinitely while its free service is starting.
+      .get<{ user: AdminAuthUser }>("/auth/me", { timeout: 5000 })
       .then(({ data }) => {
         if (active && data.user?.role === "admin") {
           setUser(data.user);
