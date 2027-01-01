@@ -46,20 +46,24 @@ export function MainLayout() {
           id="main-content"
           className="relative z-10 flex-1 bg-ivory lg:rounded-b-4xl lg:shadow-[0_28px_60px_-24px_rgba(0,0,0,0.45)]"
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{
-                duration: MOTION_DURATION.route,
-                ease: MOTION_EASE.editorial,
-              }}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          {pathname === "/login" ? (
+            <Outlet />
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{
+                  duration: MOTION_DURATION.route,
+                  ease: MOTION_EASE.editorial,
+                }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
+          )}
         </main>
 
         {/* Footer rests underneath the ivory sheet for a subtle curtain reveal */}
