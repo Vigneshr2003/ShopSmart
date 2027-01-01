@@ -15,7 +15,6 @@ import {
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { MOTION_EASE } from "../config/motion";
 import { useAuth } from "../hooks/useAuth";
-import { preloadAuthPage } from "../routes/lazyPages";
 import { useCart } from "../hooks/useCart";
 import { useWishlist } from "../hooks/useWishlist";
 import { extractApiError, resolveImageUrl } from "../lib/api";
@@ -269,7 +268,6 @@ export function ProductDetail() {
   const handleWishlistClick = () => {
     if (!product || wishlistBusy) return;
     if (!isAuthenticated) {
-      void preloadAuthPage();
       navigate("/login", {
         state: { from: `${location.pathname}${location.search}` },
       });
@@ -282,7 +280,6 @@ export function ProductDetail() {
     if (!product || !selectedVariant || isAdding) return;
 
     if (!isAuthenticated) {
-      void preloadAuthPage();
       navigate("/login", {
         state: { from: `${location.pathname}${location.search}` },
       });
@@ -663,8 +660,6 @@ export function ProductDetail() {
                 size="md"
                 loading={isAdding}
                 disabled={!canAddToBag}
-                onPointerEnter={() => void preloadAuthPage()}
-                onFocus={() => void preloadAuthPage()}
                 onClick={() => void handleAddToBag()}
                 className="flex-1 min-w-[160px]"
               >

@@ -8,11 +8,6 @@ export const About = lazy(() =>
 export const Account = lazy(() =>
   import("../pages/Account").then((m) => ({ default: m.Account })),
 );
-const loadAuthPage = () =>
-  import("../pages/Auth").then((m) => ({ default: m.Auth }));
-
-export const Auth = lazy(loadAuthPage);
-export const preloadAuthPage = () => loadAuthPage();
 export const Cart = lazy(() =>
   import("../pages/Cart").then((m) => ({ default: m.Cart })),
 );

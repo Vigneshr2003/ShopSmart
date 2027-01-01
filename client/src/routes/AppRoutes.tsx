@@ -1,11 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import { RequireAuth } from "../components/auth/RequireAuth";
 import { MainLayout } from "../layouts/MainLayout";
+import { Auth } from "../pages/Auth";
 import { Home } from "../pages/Home";
 import {
   About,
   Account,
-  Auth,
   Cart,
   CategoryListing,
   Checkout,
