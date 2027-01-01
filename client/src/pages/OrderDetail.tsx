@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   ImageOff,
   RefreshCw,
@@ -39,6 +40,18 @@ export function OrderDetail() {
     null,
   );
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+
+  useEffect(() => {
+    if (!showCancelConfirm) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowCancelConfirm(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showCancelConfirm]);
 
   const loadOrder = useCallback(() => {
     setIsLoading(true);
@@ -91,11 +104,7 @@ export function OrderDetail() {
 
   const handleCancel = async () => {
     if (!order || actionBusy) return;
-    const confirmed = window.confirm(
-      `Are you sure you want to cancel order ${order.orderNumber}?`,
-    );
-    if (!confirmed) return;
-
+    setShowCancelConfirm(false);
     setActionBusy("cancel");
     setActionMessage(null);
     try {
@@ -378,7 +387,7 @@ export function OrderDetail() {
                             variant="outline"
                             loading={actionBusy === "cancel"}
                             disabled={Boolean(actionBusy)}
-                            onClick={() => void handleCancel()}
+                            onClick={() => setShowCancelConfirm(true)}
                             className="w-full"
                           >
                             Cancel Order
@@ -413,6 +422,71 @@ export function OrderDetail() {
           )}
         </Container>
       </section>
+
+      {showCancelConfirm && order && (
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-charcoal/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowCancelConfirm(false);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-order-title"
+            aria-describedby="cancel-order-description"
+            className="w-full max-w-md border border-border bg-ivory p-5 shadow-2xl sm:p-7"
+          >
+            <div className="flex items-start gap-3.5 sm:gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-error/20 bg-error/8 text-error sm:h-12 sm:w-12">
+                <AlertTriangle size={21} strokeWidth={1.7} aria-hidden="true" />
+              </div>
+              <div className="min-w-0 pt-0.5">
+                <p className="editorial-label text-[0.62rem] text-error">
+                  Order cancellation
+                </p>
+                <h2
+                  id="cancel-order-title"
+                  className="mt-1 font-display text-[1.3rem] leading-tight font-semibold text-charcoal sm:text-[1.45rem]"
+                >
+                  Cancel this order?
+                </h2>
+                <p
+                  id="cancel-order-description"
+                  className="mt-2 text-[0.86rem] leading-relaxed text-muted"
+                >
+                  Do you want to cancel order{" "}
+                  <span className="font-medium text-charcoal">
+                    {order.orderNumber}
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowCancelConfirm(false)}
+                className="w-full"
+              >
+                Keep Order
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => void handleCancel()}
+                className="w-full border-error bg-error hover:border-error hover:bg-error"
+              >
+                Yes, Cancel Order
+              </Button>
+            </div>
+          </section>
+        </div>
+      )}
     </>
   );
 }
